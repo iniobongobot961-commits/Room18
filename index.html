@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ROOM 18 by IniArt™</title>
+<meta name="description" content="Love, romance and closeness for married couples.">
+<meta name="theme-color" content="#170910">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#170910;--bg2:#24101b;--card:#2c1422;--line:#4a2537;--ink:#fbeff4;--sub:#c9a3b4;--gold:#e5c07b;--rose:#f43f7a;--wine:#8b1e47;--ok:#22c55e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Poppins,system-ui,sans-serif}
+body{min-height:100vh;padding-bottom:84px;background:radial-gradient(120% 60% at 80% -10%,#4a1330 0,transparent 60%),var(--bg)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 6px;max-width:560px;margin:0 auto}
+.logo{font:700 26px/1 "Playfair Display",serif;letter-spacing:2px;color:var(--gold)}.logo small{display:block;font:500 11px Poppins;letter-spacing:1px;color:var(--sub);margin-top:4px}
+.ib{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line)}
+.ib svg{width:20px;height:20px}
+h1{font:700 26px/1.2 "Playfair Display",serif;margin:14px 0 4px}h2{font:700 21px/1.25 "Playfair Display",serif;margin:18px 0 6px}
+.sub{color:var(--sub);margin:0 0 14px;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{position:relative;text-align:left;border-radius:20px;padding:16px;min-height:128px;background:linear-gradient(150deg,var(--card),#3a1529);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.tile i{position:absolute;top:12px;right:14px;font-size:28px;font-style:normal}.tile b{font-size:16px}.tile small{color:var(--sub);font-size:12px;line-height:1.35}
+.tile.wide{grid-column:1/-1;min-height:96px}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--gold);font-weight:600;padding:10px 0 0}
+.item{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px}
+.item p{margin:0 0 12px;white-space:pre-line}.item h3{margin:0 0 6px;font:700 17px "Playfair Display",serif;color:var(--gold)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.act{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:#3a1a2b;border:1px solid var(--line);font-size:13px;font-weight:600}
+.act.on{background:var(--wine);border-color:var(--rose)}.act.wa{background:#1f7a46;border-color:#25d366}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:13px}.chip.on{background:var(--gold);color:#2a1220;border-color:var(--gold)}
+.flip{min-height:260px;border-radius:24px;padding:28px 22px;display:flex;align-items:center;justify-content:center;text-align:center;font:600 22px/1.4 "Playfair Display",serif;background:linear-gradient(160deg,#5b1534,#2c1422);border:1px solid var(--line);box-shadow:0 20px 40px rgba(0,0,0,.35);animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.94);opacity:.4}100%{transform:scale(1);opacity:1}}
+.row{display:flex;gap:10px;margin-top:14px}.btn{flex:1;padding:14px;border-radius:16px;font-weight:700;background:var(--card);border:1px solid var(--line);text-align:center}
+.btn.pri{background:linear-gradient(120deg,var(--rose),var(--wine));border:0}.btn.gold{background:var(--gold);color:#2a1220;border:0}
+.prog{height:10px;border-radius:999px;background:#3a1a2b;overflow:hidden;margin:4px 0 14px}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--rose));transition:width .4s}
+.day{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:8px;width:100%;text-align:left}
+.day span{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-size:12px;font-weight:700;color:var(--sub)}
+.day.done span{background:var(--gold);border-color:var(--gold);color:#2a1220}.day.done p{color:var(--sub);text-decoration:line-through}.day p{margin:3px 0 0}
+label{display:block;font-size:13px;font-weight:600;color:var(--sub);margin:12px 0 6px}
+input,select,textarea{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:#200d17;color:var(--ink);font:inherit;font-size:16px}
+.letter{font:500 17px/1.7 "Playfair Display",serif;white-space:pre-line}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(23,9,16,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav .in{max-width:560px;margin:0 auto;display:flex;gap:6px}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:14px;font-size:12px;font-weight:600;color:var(--sub)}
+nav button.on{color:var(--gold);background:#2c1422}nav svg{width:22px;height:22px}
+.gate{text-align:center;padding:24px 8px}.gate .big{font-size:56px}.gate p{color:var(--sub)}
+.check{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin:10px 0;font-size:14px}
+.check input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--rose)}
+.dots{display:flex;gap:14px;justify-content:center;margin:18px 0}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--gold)}.dots i.f{background:var(--gold)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:300px;margin:0 auto}
+.pad button{height:62px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-size:24px;font-weight:600}
+.shake{animation:shk .45s}@keyframes shk{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#fbeff4;color:#2a1220;padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.reader{font:500 18px/1.8 "Playfair Display",serif;white-space:pre-line}.reader:first-letter{float:left;font-size:58px;line-height:.85;padding:8px 10px 0 0;color:var(--gold)}
+.lockbar{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:15}
+.sheet .box{background:var(--bg2);width:min(560px,100%);border-radius:24px 24px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;border-top:1px solid var(--line)}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.switch{width:50px;height:28px;border-radius:999px;background:#4a2537;position:relative;flex:none}.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}.switch.on{background:var(--rose)}.switch.on::after{left:25px}
+.foot{text-align:center;color:var(--sub);font-size:12px;margin:26px 0 8px}
+.empty{text-align:center;color:var(--sub);padding:40px 10px}
+</style>
+</head>
+<body>
+<header><div class="logo">ROOM 18<small>by IniArt™ · for married couples</small></div>
+ <button class="ib" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<main class="wrap" id="view"></main>
+<nav><div class="in">
+ <button data-tab="lounge" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>Lounge</button>
+ <button data-tab="room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="roomLabel">Room 18</span></button>
+ <button data-tab="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Saved</button>
+</div></nav>
+<script>
+const C={
+notes:[
+"Good morning, my love. Before the day gets busy, I just want you to know: I would choose you again, every single time.",
+"I was thinking about you and I smiled like a fool. That's what you do to me.",
+"You are my peace in a noisy world. Thank you for being my home.",
+"No matter how long the day is, the best part is coming back to you.",
+"I don't say it enough, so let me say it now: I'm proud of you. Truly.",
+"You still give me butterflies. After everything, you still do.",
+"If I had one wish today, it would be five more minutes in your arms.",
+"Thank you for the little things you do that nobody sees. I see them. I love you for them.",
+"You are not just my spouse. You are my best friend and my favourite person.",
+"Hey you. Yes, you. You look good today. I noticed.",
+"I miss you, and we only saw each other this morning. That's how serious this thing is.",
+"Whatever happens today, remember you have someone at home cheering for you.",
+"Your laugh is my favourite sound in the whole world.",
+"I love the life we are building together, brick by brick, prayer by prayer.",
+"Come home early today. I just want to sit close to you and talk.",
+"You make ordinary days feel special. I don't take that for granted.",
+"I fall for you a little more every time you're kind to me when I don't deserve it.",
+"Thank you for forgiving me, believing in me, and staying.",
+"Tonight, no phones. Just you, me and good conversation. Deal?",
+"Of all the blessings in my life, you are the one I thank God for the most.",
+"You are beautiful. Not just your face, your heart.",
+"Our story is my favourite story.",
+"Let's grow old together and still hold hands in public.",
+"I'm sending you a hug through this phone. Collect it.",
+"You and me against the world. Always.",
+"I love how you love our family. You are a gift.",
+"Even on the days we disagree, my heart is still yours.",
+"If loving you is a job, I'm never resigning.",
+"Just a reminder: you are deeply loved, deeply wanted and deeply appreciated.",
+"Can't wait to see you tonight. Save some smiles for me."
+],
+dates:[
+["Candlelight dinner at home","Switch off the TV, light candles, cook (or order) your first-date meal, and dress up like you're going out."],
+["Memory lane night","Bring out your wedding album or old photos and tell each other what you were thinking and feeling at each moment."],
+["Rooftop or balcony stars","Take two chairs outside, share a drink, and talk about the dreams you have for the next five years."],
+["Cook together challenge","Pick a dish neither of you has cooked before. Cook it together. Laugh at the mistakes."],
+["Love letters swap","Each write a one-page letter about why you married the other. Read them aloud to each other."],
+["Dance in the sitting room","Play the songs from your wedding or courtship and dance like nobody's watching. Because nobody is."],
+["Breakfast in bed","Wake up early and surprise your spouse with breakfast and a small handwritten note on the tray."],
+["Small chops and a movie","Make a cosy corner with pillows, get small chops or popcorn, and watch a romantic film together."],
+["Walk and talk","Take an evening walk with no phones. Ask each other the questions from the Talk cards."],
+["Recreate your first date","Same place, same food, or as close as you can get. Talk about what has changed since then."],
+["Spa night at home","Warm water, nice oils, soft music. Take turns giving each other a foot or shoulder massage."],
+["Game night for two","Ludo, Whot, Scrabble or cards. Loser gives the winner a 10-minute massage."],
+["Plan a dream trip","Even if it's years away, plan your dream holiday together: where, how long, what you'll do."],
+["Picnic anywhere","A park, the beach, or a mat on the floor. Pack fruit, sandwiches and a cold drink."],
+["Gratitude evening","Each list ten things you love about your marriage right now. Share them slowly, one by one."],
+["Learn something together","A dance video, a new recipe or a language. Learning side by side brings you closer."],
+["Sunrise together","Wake up early, sit together and watch the sun come up. Pray or just enjoy the quiet."],
+["Phone-free Sunday","Put both phones away for a whole afternoon. Rest, talk, nap, cuddle."],
+["Surprise drive","One person plans a short drive to a secret place: a nice view, a new restaurant, an ice cream spot."],
+["Write your future","Together, write a letter to yourselves to open on your next anniversary."]
+],
+talk:[
+"What was the moment you knew I was the one?","What's one thing I do that makes you feel really loved?","What's your favourite memory of us so far?",
+"If we could relive one day of our marriage, which would it be?","What's something you've always wanted to try together?","When do you feel closest to me?",
+"What's one small thing I can do this week to make your life easier?","What dream of yours do you want me to support more?","What did you admire about me when we first met?",
+"What's one thing you want our home to always feel like?","What's a habit of mine you secretly find cute?","What's something you've never told me but want to?",
+"How do you like to be comforted when you're stressed?","What does a perfect weekend with me look like?","Which couple inspires you, and why?",
+"What's one thing we should start doing together?","What's one thing we should stop doing?","When did you last feel really proud of me?",
+"What song reminds you of us?","What's your love language right now: words, time, touch, gifts or help?","Where do you see us in ten years?",
+"What's one fear you'd like me to understand better?","What makes you laugh the most about me?","How can I pray for you this month?",
+"What tradition do you want our family to keep forever?","What's something new you'd love us to learn together?","What do you need more of from me: time, words or touch?",
+"What was the best surprise I ever gave you?","What part of our wedding day do you remember most?","What's one thing about our marriage you're grateful for today?"
+],
+challenge:[
+"Send a sweet message before 10am.","Give a 20-second hug when you see each other.","Say \"thank you\" for one specific thing they did today.","Cook or buy their favourite snack.",
+"Put your phones away during dinner.","Write a short love note and hide it where they'll find it.","Pray together for each other.","Give a 5-minute shoulder or foot massage.",
+"Compliment something you usually don't mention.","Ask one question from the Talk cards.","Do one chore they normally do, without being asked.","Hold hands while watching TV.",
+"Send a voice note just to say you love them.","Share one dream you haven't told them.","Plan a mini date for this weekend.","Tell them three things you love about their character.",
+"Kiss them goodbye and hello today, every time.","Make them laugh on purpose.","Apologise for something small you never addressed.","Look at old photos together.",
+"Dance together to one song.","Leave a sweet message on the mirror.","Ask how you can support them this week, and do it.","Give them 30 minutes of undivided attention.",
+"Say \"I'm proud of you\" and explain why.","Recreate a sweet moment from your courtship.","Write down five favourite memories together and share them.","Plan something they love, just for them.",
+"Spend an evening talking about your future together.","Renew your promise: tell them why you'd marry them again."
+],
+special:{
+"Anniversary":["Happy anniversary, my love. Another year of choosing each other, growing together and laughing through it all. I'd say \"I do\" again in a heartbeat.","Years ago we made a promise. Today I'm still keeping it, gladly. Happy anniversary to my best friend and my forever.","Happy anniversary! Thank you for every prayer, every sacrifice and every hug. Here's to many more years of us."],
+"Sorry":["I'm sorry for how I acted. You didn't deserve that. I value you more than being right, and I want to make it better.","My love, I was wrong and I'm sorry. Please forgive me. Let's talk tonight, I want to understand you better.","I hate it when we're not okay. I'm sorry for my part. You mean more to me than any argument."],
+"Birthday":["Happy birthday to the one who makes my world brighter. I celebrate you today and every day.","Happy birthday, my love! May this new year bring you joy, good health and everything your heart desires. I'm grateful God gave me you.","Today is your day, but honestly, I'm the lucky one. Happy birthday, sweetheart."],
+"Missing you":["The house feels empty without you. Hurry back, my love.","Every time my phone buzzes, I hope it's you. I miss you so much.","Distance can't change what we have. Counting the days till I hold you again."],
+"Thank you":["Thank you for loving me so well. I see everything you do for us.","Thank you for being patient with me. Your love makes me better.","Thank you for staying, believing and building with me."]
+},
+tease:[
+"I can't stop thinking about you today… come home early.","Just so you know, you looked really good this morning. Distracting, even.","Tonight, it's just you and me. Clear your schedule.",
+"I have plans for you later. You'll see.","Missing your touch right now.","Is it evening yet? Asking for a reason. 😉",
+"Wear that outfit I like tonight.","I saved a special hug for you. A long one.","Thinking about last night and smiling.",
+"Our room. Tonight. Soft music. No phones.","You + me + an early night = my favourite plan.","I've been daydreaming about you. Very unproductive day.",
+"Reminder: I'm crazy about you. And I'll show you later.","Can we skip the TV tonight? I have better ideas.","Leave the lights low tonight.",
+"I'm counting down the hours till I see you.","You still make my heart race. Come and see.","Don't be late tonight. Seriously.",
+"I love you. I want you. In that order, and both at the same time.","Saving all my kisses for you. Collect them tonight."
+],
+tonight:[
+["Slow evening","Take a warm shower together, then lie close and talk with the lights low. No rush, no phones."],
+["Massage night","Warm some oil, play soft music and take turns giving a slow back and shoulder massage. Let it lead where it leads."],
+["Love notes trail","Leave little notes from the door to your bedroom, each one saying something you love about them."],
+["Scent and candles","Fresh sheets, a candle, a light scent. Small effort, big atmosphere."],
+["Remember when","Talk about your favourite romantic memories together. Memories have a way of warming things up."],
+["Yes, no, maybe","Each write a private list of things you'd like to try, things you might, and things you won't. Compare gently and respect the no's."],
+["Dress up for each other","Dress up as if for a date, even though you're staying in. Notice and compliment each other."],
+["Kiss like you mean it","Bring back the long, slow kiss of your courtship days. No hurry."],
+["Breakfast for the morning after","End the night by planning a lazy, cosy breakfast together tomorrow."],
+["Hotel night at home","Make the bed like a hotel, put out towels, order food in, and pretend you're on a getaway."],
+["Compliment game","Take turns saying something you find attractive about the other. Be specific."],
+["Dance close","One slow song, lights off, just holding each other."],
+["Bath for two","A warm bath, bubbles if you have them, and quiet conversation."],
+["Weekend getaway plan","Plan a short trip just for the two of you. Anticipation is half the romance."],
+["Let them choose","Tonight, ask your spouse what would make them feel most loved, and do exactly that."]
+],
+stories:[
+["The Power Cut","It was the third night of no light in the estate, and the generator had finally given up too. Adaeze laughed when she heard Emeka hit his knee against the centre table in the dark.\n\n\"Ten years of marriage,\" she said, \"and you still don't know where the table is.\"\n\n\"I know where you are,\" he said, finding her hand. \"That's what matters.\"\n\nShe lit the old candle they kept for emergencies. In the small yellow light, he looked younger, like the boy who used to wait outside her hostel with roasted corn. The children were at her mother's for the holiday. The house was quiet. No TV, no phones charged, no excuses.\n\nThey sat on the rug and talked, really talked, the way they hadn't in months. About the bills, yes, but also about the dreams they had pushed aside: the small farm, the trip to Calabar, the song he used to sing to her.\n\n\"Sing it,\" she said.\n\nHe groaned, then sang, badly and beautifully. She leaned into him, her head on his shoulder, and the heat of the night didn't feel like heat anymore. It felt like being twenty-three again.\n\nWhen the candle burned low, he kissed her slowly, the way he did before life got busy. She didn't need light to find her way to him.\n\nThe power came back at 2am. Neither of them noticed."],
+["Sunday, After Church","Bisi had been watching him all through the sermon. Not the pastor. Him. Tunde, in the blue agbada she had chosen, nodding at the right places and secretly checking the football score on his phone.\n\nAfter the service, while everyone gathered for photos, he caught her looking and raised an eyebrow. She just smiled.\n\nIn the car, he asked, \"What?\"\n\n\"Nothing,\" she said. \"I just remembered why I married you.\"\n\nAt home, the house was silent; the children had gone with their aunt for the afternoon. Bisi put on the old highlife record from their wedding. Tunde stood in the doorway, loosening his cap, watching her sway.\n\n\"Madam, are you trying to start something?\"\n\n\"Maybe,\" she said, holding out her hand.\n\nThey danced in the sitting room like they did at their reception, slow and silly, her laughing when he stepped on her toe. Then the laughing softened, and the dancing slowed until they were just holding each other, breathing together.\n\n\"We should do this more,\" he whispered into her hair.\n\n\"We should,\" she said, and led him down the corridor.\n\nThe jollof for lunch could wait."],
+["Five Days Away","Kunle had been in Abuja for five days for work. Five days of hotel food, long meetings, and video calls with bad network.\n\nOn the last night, Funmi sent him a voice note. Not a long one. Just her voice, low and warm: \"Come home. I miss you. I've made your favourite soup. And I bought something new to wear.\"\n\nHe played it four times.\n\nThe flight was delayed by two hours, and he sat at the airport smiling at nothing. When he finally walked through the gate at home, the house smelt of ofe nsala and something sweet, like the perfume she wore on their honeymoon.\n\nShe was standing at the kitchen door, wrapper tied high, eyes bright.\n\n\"You're late,\" she said.\n\n\"Blame Arik,\" he said, dropping his bag. \"Blame everybody. I'm here now.\"\n\nHe crossed the room in three steps and held her the way people hold what they've missed. She laughed into his chest, then didn't laugh anymore. He kissed her forehead, then her cheek, then finally her lips, slow and certain.\n\nThe soup was getting cold on the stove.\n\n\"Food first?\" she asked, teasing.\n\n\"Food later,\" he said.\n\nAnd for once, nobody argued."]
+],
+learn:[
+["Desire isn't always spontaneous","Many people, especially women, experience \"responsive desire\": the wanting comes after closeness begins, not before. That's normal, not a problem. Start with affection, warmth and touch without pressure, and desire often follows. Waiting for both of you to \"feel like it\" at the same moment can leave you waiting a long time."],
+["Romance starts in the morning","Intimacy at night is shaped by the whole day. A kind word, help with chores, a hug in the kitchen, a sweet message at work: these build closeness long before bedtime. Couples who feel connected during the day find it much easier to connect at night."],
+["Talk about it (yes, really)","Many married couples never talk about what they enjoy, what they don't, or what they'd like to try. Choose a calm moment, not in bed and not after an argument. Use \"I love it when…\" instead of \"You never…\". Listen without laughing or judging. Respect every \"no\"."],
+["Slow down","Rushing is one of the most common complaints in marriages. Make time for long kisses, touch, compliments and closeness before anything else. Slowing down builds trust, comfort and pleasure for both of you."],
+["Stress, tiredness and life","Work, children, money and health all affect desire. It's not a sign that love is gone. Share the load at home, protect your rest, and plan time for each other the way you plan other important things. If problems continue, a doctor or a marriage counsellor can really help; there's no shame in asking."],
+["Keep the friendship alive","The strongest intimate lives are built on friendship: laughing together, having fun, being kind. Keep dating each other, keep flirting, keep your sense of humour. Lovers who are also friends last."]
+],
+deep:[
+"What makes you feel most desired by me?","What's a romantic moment from our past you'd love to repeat?","Is there something new you'd like us to try together?",
+"What helps you relax and feel close to me at the end of the day?","When do you feel most attractive?","What kind of touch do you love most when we're not in the bedroom?",
+"What do you need from me when you're not in the mood?","What's your idea of a perfect romantic night?","Is there anything that makes you uncomfortable that I should know?",
+"How can we protect time for just the two of us each week?","What's one compliment from me you'd love to hear more often?","What first attracted you to me physically?"
+]
+};
+
+(()=>{
+const $=id=>document.getElementById(id),V=$("view");
+const ls={get:(k,d)=>{try{const v=localStorage.getItem("r18_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem("r18_"+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+let toastT;const toast=t=>{let e=document.querySelector(".toast");if(!e){e=document.createElement("div");e.className="toast";document.body.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2200)};
+// ---------- saving, copying, sharing ----------
+const saved=()=>ls.get("saved",[]);const isSaved=t=>saved().some(s=>s.t===t);
+function toggleSave(t,kind,b){let S=saved();if(isSaved(t)){S=S.filter(s=>s.t!==t);toast("Removed from Saved")}else{S.unshift({t,kind,at:Date.now()});toast("Saved ♥")}ls.set("saved",S);if(b){b.classList.toggle("on",isSaved(t));b.innerHTML=isSaved(t)?"♥ Saved":"♡ Save"}}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast("Copied")}catch(e){toast("Hold the text to copy it")}}
+function wa(t){location.href="https://wa.me/?text="+encodeURIComponent(t)}
+function acts(t,kind,send=true){return `<div class="acts"><button class="act ${isSaved(t)?"on":""}" data-save="${esc(kind)}">${isSaved(t)?"♥ Saved":"♡ Save"}</button><button class="act" data-copy>Copy</button>${send?'<button class="act wa" data-wa>Send on WhatsApp</button>':""}</div>`}
+function wireActs(root){root.querySelectorAll(".item").forEach(it=>{const t=it.dataset.t;if(t==null)return;
+ const s=it.querySelector("[data-save]");if(s)s.onclick=()=>toggleSave(t,s.dataset.save,s);const c=it.querySelector("[data-copy]");if(c)c.onclick=()=>copy(t);const w=it.querySelector("[data-wa]");if(w)w.onclick=()=>wa(t)})}
+const item=(t,kind,title)=>`<div class="item" data-t="${esc(title?title+"\n\n"+t:t)}">${title?`<h3>${esc(title)}</h3>`:""}<p>${esc(t)}</p>${acts(title?title+"\n\n"+t:t,kind)}</div>`;
+// ---------- navigation (phone Back button works) ----------
+let tab="lounge",stack=[];
+function go(fn,arg,push=true){if(push){stack.push([fn,arg]);history.pushState({d:stack.length},"")}fn(arg);scrollTo(0,0)}
+addEventListener("popstate",()=>{if(document.querySelector(".sheet")){document.querySelector(".sheet").remove();return}if(stack.length>1){stack.pop();const[f,a]=stack[stack.length-1];f(a);scrollTo(0,0)}});
+const backBtn=()=>`<button class="back" id="bk">‹ Back</button>`;const wireBack=()=>{const b=$("bk");if(b)b.onclick=()=>history.back()};
+function setTab(t){tab=t;document.querySelectorAll("nav [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));stack=[];
+ if(t==="lounge")go(lounge);else if(t==="saved")go(savedView);else go(room)}
+document.querySelectorAll("nav [data-tab]").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+// ---------- THE LOUNGE ----------
+function lounge(){V.innerHTML=`<h1>The Lounge</h1><p class="sub">Little ways to keep your marriage warm, every day.</p>
+ <div class="grid">
+  <button class="tile wide" data-go="today"><i>💌</i><b>Today's love note</b><small>A fresh note to send your spouse</small></button>
+  <button class="tile" data-go="notes"><i>💬</i><b>Love notes</b><small>${C.notes.length} sweet messages</small></button>
+  <button class="tile" data-go="dates"><i>🕯️</i><b>Date nights</b><small>${C.dates.length} ideas, home and out</small></button>
+  <button class="tile" data-go="talk"><i>🃏</i><b>Talk cards</b><small>Questions that bring you closer</small></button>
+  <button class="tile" data-go="challenge"><i>🔥</i><b>30-day challenge</b><small>${(ls.get("ch",[])).length}/30 done</small></button>
+  <button class="tile" data-go="special"><i>🎉</i><b>Special days</b><small>Anniversary, sorry, birthday…</small></button>
+  <button class="tile" data-go="letter"><i>✍️</i><b>Letter writer</b><small>Write a love letter in a minute</small></button>
+ </div><p class="foot">ROOM 18 by IniArt™</p>`;
+ V.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go({today,notes,dates,talk,challenge,special,letter}[b.dataset.go]))}
+function today(){const d=Math.floor(Date.now()/864e5),t=C.notes[d%C.notes.length];
+ V.innerHTML=`${backBtn()}<h1>Today's love note</h1><p class="sub">${new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}</p><div class="flip">${esc(t)}</div><div class="item" data-t="${esc(t)}" style="margin-top:14px">${acts(t,"Love note")}</div>`;wireBack();wireActs(V)}
+function notes(){V.innerHTML=`${backBtn()}<h1>Love notes</h1><p class="sub">Send one today. Small words, big difference.</p>${C.notes.map(t=>item(t,"Love note")).join("")}`;wireBack();wireActs(V)}
+function dates(){V.innerHTML=`${backBtn()}<h1>Date nights</h1><p class="sub">You don't need money to be romantic. You need intention.</p>${C.dates.map(([h,t])=>item(t,"Date night",h)).join("")}`;wireBack();wireActs(V)}
+function talk(i){i=i||0;const n=C.talk.length,q=C.talk[(i%n+n)%n];
+ V.innerHTML=`${backBtn()}<h1>Talk cards</h1><p class="sub">Ask, then really listen. Card ${(i%n+n)%n+1} of ${n}.</p><div class="flip">${esc(q)}</div>
+  <div class="row"><button class="btn" id="tPrev">‹ Back</button><button class="btn" id="tRand">🔀 Shuffle</button><button class="btn pri" id="tNext">Next ›</button></div>
+  <div class="item" data-t="${esc(q)}" style="margin-top:14px">${acts(q,"Talk card")}</div>`;
+ wireBack();wireActs(V);$("tNext").onclick=()=>talk(i+1);$("tPrev").onclick=()=>talk(i-1);$("tRand").onclick=()=>talk(Math.floor(Math.random()*n))}
+function challenge(){const done=ls.get("ch",[]);
+ V.innerHTML=`${backBtn()}<h1>30-day challenge</h1><p class="sub">One small act of love a day. Tap a day when you've done it.</p>
+  <b>${done.length} of 30 done</b><div class="prog"><i style="width:${done.length/30*100}%"></i></div>
+  ${C.challenge.map((t,i)=>`<button class="day ${done.includes(i)?"done":""}" data-d="${i}"><span>${done.includes(i)?"✓":i+1}</span><div><b>Day ${i+1}</b><p>${esc(t)}</p></div></button>`).join("")}
+  <button class="btn" id="chReset" style="width:100%;margin-top:8px">Start again</button>`;
+ wireBack();V.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{let D=ls.get("ch",[]);const i=+b.dataset.d;D=D.includes(i)?D.filter(x=>x!==i):[...D,i];ls.set("ch",D);if(D.length===30)toast("🎉 You did all 30 days!");const y=scrollY;challenge();scrollTo(0,y)});
+ $("chReset").onclick=()=>{if(confirm("Start the 30 days again?")){ls.set("ch",[]);challenge()}}}
+function special(cat){const cats=Object.keys(C.special);cat=cat||cats[0];
+ V.innerHTML=`${backBtn()}<h1>Special days</h1><p class="sub">The right words for the moments that matter.</p><div class="chips">${cats.map(c=>`<button class="chip ${c===cat?"on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>${C.special[cat].map(t=>item(t,cat)).join("")}`;
+ wireBack();wireActs(V);V.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>special(b.dataset.c))}
+// ✍️ letter writer: their details + a tone = a ready letter
+function letter(){const L=ls.get("letter",{});
+ V.innerHTML=`${backBtn()}<h1>Letter writer</h1><p class="sub">Fill in a few details and get a heartfelt letter to send or read aloud.</p>
+  <label>Your spouse's name</label><input id="lName" value="${esc(L.name||"")}" placeholder="e.g. Ada">
+  <label>What you call them (optional)</label><input id="lPet" value="${esc(L.pet||"")}" placeholder="e.g. my sunshine, baby, Mummy Chidi">
+  <label>Years married</label><input id="lYears" inputmode="numeric" value="${esc(L.years||"")}" placeholder="e.g. 7">
+  <label>One thing you love about them</label><input id="lLove" value="${esc(L.love||"")}" placeholder="e.g. how patient you are with me">
+  <label>A favourite memory together</label><input id="lMem" value="${esc(L.mem||"")}" placeholder="e.g. our first trip to Calabar">
+  <label>Tone</label><div class="chips" id="lTone">${["Sweet","Deep","Playful"].map((t,i)=>`<button class="chip ${i===(L.tone||0)?"on":""}" data-tone="${i}">${t}</button>`).join("")}</div>
+  <button class="btn pri" id="lGo" style="width:100%">Write my letter</button><div id="lOut"></div>`;
+ wireBack();let tone=L.tone||0;V.querySelectorAll("[data-tone]").forEach(b=>b.onclick=()=>{tone=+b.dataset.tone;V.querySelectorAll("[data-tone]").forEach(x=>x.classList.toggle("on",x===b))});
+ $("lGo").onclick=()=>{const d={name:$("lName").value.trim()||"my love",pet:$("lPet").value.trim(),years:$("lYears").value.trim(),love:$("lLove").value.trim()||"the way you love me",mem:$("lMem").value.trim(),tone};ls.set("letter",d);
+  const yrs=d.years?`${d.years} year${d.years==="1"?"":"s"}`:"all these years",call=d.pet||d.name;
+  const T=[`My dear ${d.name},\n\nI just want to take a moment to tell you how much you mean to me. After ${yrs} together, you still make my heart smile.\n\nI love ${d.love}. ${d.mem?`I still think about ${d.mem}, and I smile every time.`:"Every memory with you is a treasure to me."}\n\nThank you for loving me, for standing by me, and for making our home a happy place. I would choose you again, every single time.\n\nForever yours,\n❤️`,
+   `${d.name},\n\nThere are things I don't say often enough, so let me write them down.\n\nIn ${yrs} of marriage, we have laughed, cried, prayed and grown. Through it all, you have been my safe place. I love ${d.love}. It is one of the many reasons I thank God for you.\n\n${d.mem?`When I remember ${d.mem}, I remember why I fell for you.`:"When I look back on our journey, I remember why I fell for you."} And when I look ahead, I see a future I want to build only with you.\n\nI am yours, completely.\n\nWith all my heart,\n❤️`,
+   `Hey ${call} 😘,\n\nOfficial notice: after ${yrs}, I am still crazy about you. Doctors say there's no cure. 😄\n\nI love ${d.love}, and I love how you still put up with my wahala. ${d.mem?`Remember ${d.mem}? Best decision ever.`:"Every day with you is my favourite episode."}\n\nSo tonight, keep your evening free. You have a date with your biggest fan.\n\nYours (no refunds),\n❤️`];
+  const t=T[tone];$("lOut").innerHTML=`<div class="item" data-t="${esc(t)}" style="margin-top:16px"><p class="letter">${esc(t)}</p>${acts(t,"Love letter")}</div>`;wireActs($("lOut"));$("lOut").scrollIntoView({behavior:"smooth"})}}
+// ---------- SAVED ----------
+function savedView(){const S=saved();
+ V.innerHTML=`<h1>Saved</h1><p class="sub">Your favourite notes, ideas and letters, kept on this phone.</p>${S.length?S.filter(s=>!s.room||unlocked).map(s=>item(s.t,s.kind)).join(""):'<div class="empty">Nothing saved yet. Tap ♡ Save on anything you love.</div>'}
+ ${S.some(s=>s.room)&&!unlocked?'<p class="sub" style="text-align:center">🔒 Saved items from Room 18 show after you unlock it.</p>':""}`;wireActs(V)}
+// ---------- ROOM 18 (locked) ----------
+let unlocked=false,lockT;
+const sha=async s=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("room18:"+s))),b=>b.toString(16).padStart(2,"0")).join("");
+function lock(){unlocked=false;if(tab==="room"){stack=[];go(room)}}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&unlocked)lock()});
+const touch=()=>{clearTimeout(lockT);if(unlocked)lockT=setTimeout(lock,5*60e3)};["click","scroll","keydown"].forEach(e=>addEventListener(e,touch,{passive:true}));
+function room(){if(!ls.get("gate",false))return gate();if(!ls.get("pin",""))return pinSet();if(!unlocked)return pinAsk();roomHome()}
+function gate(){V.innerHTML=`<div class="gate"><div class="big">🔒</div><h1>Room 18</h1><p>A private space for married adults: romance, closeness and intimacy, written tastefully.</p>
+  <label class="check"><input type="checkbox" id="g1"> I am 18 years or older.</label>
+  <label class="check"><input type="checkbox" id="g2"> I am married, and I'm using this for my own marriage.</label>
+  <button class="btn pri" id="gGo" style="width:100%;margin-top:8px">Continue</button><p style="font-size:12px;margin-top:14px">Next, you'll set a private 4-digit PIN so only you can open Room 18 on this phone.</p></div>`;
+ $("gGo").onclick=()=>{if(!$("g1").checked||!$("g2").checked)return toast("Please confirm both to continue");ls.set("gate",true);pinSet()}}
+function pinPad(title,sub,done){let v="";V.innerHTML=`<div class="gate"><div class="big">🔐</div><h1>${title}</h1><p>${sub}</p><div class="dots" id="dots">${"<i></i>".repeat(4)}</div>
+  <div class="pad">${[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(k=>k===""?"<span></span>":`<button data-k="${k}">${k}</button>`).join("")}</div>${title==="Enter your PIN"?'<button class="back" id="forgot" style="margin-top:18px">Forgot PIN?</button>':""}</div>`;
+ const show=()=>$("dots").querySelectorAll("i").forEach((d,i)=>d.classList.toggle("f",i<v.length));
+ V.querySelectorAll("[data-k]").forEach(b=>b.onclick=async()=>{const k=b.dataset.k;if(k==="⌫")v=v.slice(0,-1);else if(v.length<4)v+=k;show();if(v.length===4){const r=await done(v);if(r===false){$("dots").classList.add("shake");setTimeout(()=>{v="";show();$("dots").classList.remove("shake")},450)}}});
+ if($("forgot"))$("forgot").onclick=()=>{if(confirm("Reset Room 18? Your PIN and Room 18 saved items on this phone will be cleared.")){ls.set("pin","");ls.set("saved",saved().filter(s=>!s.room));toast("Room 18 reset. Set a new PIN.");pinSet()}}}
+function pinSet(){let first="";pinPad("Set your PIN","Choose 4 digits you'll remember.",async v=>{if(!first){first=v;pinPad("Confirm your PIN","Enter the same 4 digits again.",async w=>{if(w!==first){toast("PINs didn't match. Try again.");first="";setTimeout(pinSet,500);return false}ls.set("pin",await sha(w));unlocked=true;touch();toast("Room 18 is ready 🔐");roomHome()});return}})}
+function pinAsk(){pinPad("Enter your PIN","Room 18 is locked.",async v=>{if(await sha(v)!==ls.get("pin","")){toast("Wrong PIN");return false}unlocked=true;touch();roomHome()})}
+const ritem=(t,kind,title)=>item(t,kind,title).replace('<div class="item"','<div class="item" data-room="1"');
+function wireRoom(root){wireActs(root);root.querySelectorAll('.item[data-room] [data-save]').forEach(b=>{const t=b.closest(".item").dataset.t;b.onclick=()=>{let S=saved();if(isSaved(t)){S=S.filter(s=>s.t!==t);toast("Removed from Saved")}else{S.unshift({t,kind:b.dataset.save,room:1,at:Date.now()});toast("Saved ♥")}ls.set("saved",S);b.classList.toggle("on",isSaved(t));b.innerHTML=isSaved(t)?"♥ Saved":"♡ Save"}})}
+function roomHome(){if(!unlocked)return room();
+ V.innerHTML=`<div class="lockbar"><h1>Room 18</h1><button class="act" id="lockNow">🔒 Lock</button></div><p class="sub">Just for the two of you. Locks itself when you leave the app.</p>
+ <div class="grid">
+  <button class="tile" data-go="tease"><i>😉</i><b>Tease</b><small>Flirty texts to send</small></button>
+  <button class="tile" data-go="tonight"><i>🌙</i><b>Tonight</b><small>Romantic ideas for the evening</small></button>
+  <button class="tile" data-go="stories"><i>📖</i><b>Stories</b><small>Short romantic stories</small></button>
+  <button class="tile" data-go="learn"><i>💡</i><b>Learn</b><small>Honest advice on intimacy</small></button>
+  <button class="tile wide" data-go="deep"><i>💞</i><b>Deeper talk</b><small>Intimate questions to ask each other</small></button>
+ </div><p class="foot">Keep it between you two. ❤️</p>`;
+ $("lockNow").onclick=()=>{unlocked=false;toast("Locked 🔒");room()};
+ V.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go({tease,tonight,stories,learn,deep}[b.dataset.go]))}
+const guard=f=>a=>{if(!unlocked)return room();f(a)};
+const tease=guard(()=>{V.innerHTML=`${backBtn()}<h1>Tease</h1><p class="sub">Send one and watch them smile.</p>${C.tease.map(t=>ritem(t,"Tease")).join("")}`;wireBack();wireRoom(V)});
+const tonight=guard(()=>{V.innerHTML=`${backBtn()}<h1>Tonight</h1><p class="sub">Simple ideas to make the evening about the two of you.</p>${C.tonight.map(([h,t])=>ritem(t,"Tonight",h)).join("")}`;wireBack();wireRoom(V)});
+const stories=guard(()=>{V.innerHTML=`${backBtn()}<h1>Stories</h1><p class="sub">Short romantic stories about married love.</p>${C.stories.map(([h,t],i)=>`<button class="tile wide" data-s="${i}" style="margin-bottom:12px;width:100%"><i>📖</i><b>${esc(h)}</b><small>${esc(t.slice(0,90))}…</small></button>`).join("")}`;
+ wireBack();V.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>go(story,+b.dataset.s))});
+const story=guard(i=>{const[h,t]=C.stories[i];V.innerHTML=`${backBtn()}<h1>${esc(h)}</h1><p class="sub">${Math.max(1,Math.round(t.split(/\s+/).length/200))} min read</p><div class="reader">${esc(t)}</div><div class="item" data-room="1" data-t="${esc(h+"\n\n"+t)}" style="margin-top:20px">${acts(h+"\n\n"+t,"Story",false)}</div>`;wireBack();wireRoom(V)});
+const learn=guard(()=>{V.innerHTML=`${backBtn()}<h1>Learn</h1><p class="sub">Honest, practical advice for a closer marriage.</p>${C.learn.map(([h,t])=>ritem(t,"Learn",h)).join("")}`;wireBack();wireRoom(V)});
+const deep=guard(i=>{i=i||0;const n=C.deep.length,q=C.deep[(i%n+n)%n];
+ V.innerHTML=`${backBtn()}<h1>Deeper talk</h1><p class="sub">Ask gently. Listen fully. Card ${(i%n+n)%n+1} of ${n}.</p><div class="flip" style="background:linear-gradient(160deg,#7a1240,#2c1422)">${esc(q)}</div>
+  <div class="row"><button class="btn" id="dPrev">‹ Back</button><button class="btn pri" id="dNext">Next ›</button></div>`;wireBack();$("dNext").onclick=()=>deep(i+1);$("dPrev").onclick=()=>deep(i-1)});
+// ---------- settings ----------
+function discreetUI(){const on=ls.get("discreet",false);$("roomLabel").textContent=on?"Private":"Room 18";document.title=on?"My Notes":"ROOM 18 by IniArt™"}
+$("setBtn").onclick=()=>{const s=document.createElement("div");s.className="sheet";history.pushState({s:1},"");
+ s.innerHTML=`<div class="box"><h2 style="margin-top:0">Settings</h2>
+  <div class="srow"><div><b>Discreet mode</b><br><small style="color:var(--sub)">Shows "Private" instead of "Room 18", and a plain browser tab title</small></div><button class="switch ${ls.get("discreet",false)?"on":""}" id="sDis"></button></div>
+  <div class="srow"><div><b>Change Room 18 PIN</b></div><button class="act" id="sPin">Change</button></div>
+  <div class="srow"><div><b>Lock Room 18 now</b></div><button class="act" id="sLock">Lock</button></div>
+  <div class="srow"><div><b>About</b><br><small style="color:var(--sub)">ROOM 18 is for married adults. Everything you save stays on this phone only.</small></div></div>
+  <button class="btn" id="sClose" style="width:100%;margin-top:16px">Close</button></div>`;
+ document.body.appendChild(s);const close=()=>history.back();s.onclick=e=>{if(e.target===s)close()};$("sClose").onclick=close;
+ $("sDis").onclick=e=>{ls.set("discreet",!ls.get("discreet",false));e.target.classList.toggle("on");discreetUI()};
+ $("sLock").onclick=()=>{unlocked=false;close();toast("Locked 🔒");if(tab==="room")setTimeout(()=>room(),50)};
+ $("sPin").onclick=()=>{close();setTimeout(()=>{tab="room";document.querySelectorAll("nav [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab==="room"));
+  if(!ls.get("gate",false)||!ls.get("pin",""))return room();unlocked=false;pinPad("Current PIN","Enter your current PIN first.",async v=>{if(await sha(v)!==ls.get("pin",""))return toast("Wrong PIN"),false;pinSet()})},60)}};
+discreetUI();history.replaceState({d:0},"");setTab("lounge");
+})();
+</script>
+</body>
+</html>
