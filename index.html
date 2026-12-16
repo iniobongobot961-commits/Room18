@@ -32,7 +32,13 @@ h1{font:700 26px/1.2 "Playfair Display",serif;margin:14px 0 4px}h2{font:700 21px
 .item{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px}
 .item p{margin:0 0 12px;white-space:pre-line}.item h3{margin:0 0 6px;font:700 17px "Playfair Display",serif;color:var(--gold)}
 .slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;margin:0 -2px}.slides::-webkit-scrollbar{display:none}
-.slide{flex:0 0 100%;scroll-snap-align:center;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}.slide img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:linear-gradient(160deg,#5b1534,#2c1422)}
+.slide{flex:0 0 100%;scroll-snap-align:center;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.slide.ov{aspect-ratio:4/5;background:linear-gradient(160deg,#5b1534,#2c1422) center/cover;position:relative;display:flex;flex-direction:column;justify-content:flex-end}
+.slide.ov::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,5,10,.25) 0,rgba(15,5,10,0) 22%,rgba(15,5,10,.35) 45%,rgba(15,5,10,.93) 78%)}
+.slide.ov .stxt{position:relative;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7);overflow:auto;max-height:72%;padding:16px 18px 20px}
+.slide.ov .stxt.s1{font-size:22px}.slide.ov .stxt.s2{font-size:18px}.slide.ov .stxt.s3{font-size:16px}.slide.ov .stxt.s4{font-size:14.5px;line-height:1.6}
+.slide.ov .sn{position:absolute;top:12px;right:14px;font:600 12px Poppins;color:#fff;background:rgba(0,0,0,.35);padding:3px 9px;border-radius:999px}
+.scene{border-left:3px solid var(--gold);padding-left:10px;margin:18px 0 6px;color:var(--gold);font-weight:700}.slide img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:linear-gradient(160deg,#5b1534,#2c1422)}
 .stxt{padding:16px 18px 22px;font:500 17px/1.7 "Playfair Display",serif;white-space:pre-line}.slide.end{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;min-height:300px}
 .snav{display:flex;align-items:center;justify-content:space-between;margin:12px 0}.snav b{color:var(--gold)}.snav button{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:20px}
 .sedit{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:12px}.sedit img,.sedit .ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:grid;place-items:center;background:#200d17;color:var(--sub);font-size:13px}
@@ -448,6 +454,23 @@ async function cardCanvases(body,kind,title){
   c.fillStyle="#f43f7a";c.font='30px "Segoe UI Symbol","Noto Color Emoji",sans-serif';c.textBaseline="middle";c.fillText("♥",CW/2,footTop+20);c.textBaseline="top";
   c.fillStyle="#e5c07b";c.font='700 54px "Playfair Display",serif';try{c.letterSpacing="10px"}catch(e){}c.fillText("ROOM 18",CW/2+5,footTop+50);try{c.letterSpacing="0px"}catch(e){}
   c.fillStyle="#c9a3b4";c.font='500 24px Poppins,sans-serif';c.fillText("by IniArt™ · love & romance",CW/2,footTop+118);return cv})}
+function loadImg(src){return new Promise(r=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
+async function slideCanvases(title,S){try{await Promise.all(['500 40px "Playfair Display"','700 40px "Playfair Display"','500 20px Poppins','600 20px Poppins'].map(f=>document.fonts.load(f)))}catch(e){}
+ const out=[];for(let i=0;i<S.length;i++){const x=S[i],cv=document.createElement("canvas");cv.width=CW;cv.height=CH;const c=cv.getContext("2d");
+  const g0=c.createLinearGradient(0,0,0,CH);g0.addColorStop(0,"#5b1534");g0.addColorStop(1,"#1d0b14");c.fillStyle=g0;c.fillRect(0,0,CW,CH);
+  const im=x.img?await loadImg(`${API}/img/${x.img}`):null;if(im){const r=Math.max(CW/im.width,CH/im.height);c.drawImage(im,(CW-im.width*r)/2,(CH-im.height*r)/2,im.width*r,im.height*r)}
+  const g=c.createLinearGradient(0,0,0,CH);g.addColorStop(0,"rgba(15,5,10,.45)");g.addColorStop(.16,"rgba(15,5,10,0)");g.addColorStop(.42,"rgba(15,5,10,.3)");g.addColorStop(.72,"rgba(15,5,10,.9)");g.addColorStop(1,"rgba(15,5,10,.97)");c.fillStyle=g;c.fillRect(0,0,CW,CH);
+  c.textBaseline="top";c.textAlign="left";c.fillStyle="#e5c07b";c.font='700 34px "Playfair Display",serif';c.fillText(i===0?title:"",64,58,CW-260);c.textAlign="right";c.fillStyle="#fff";c.font='600 26px Poppins,sans-serif';c.fillText(`${i+1} / ${S.length}`,CW-64,64);
+  // words, sized to fit the lower part
+  const m=72,tw=CW-m*2,bottom=CH-150;let px=46,L;const fit=()=>{c.font=`500 ${px}px "Playfair Display",Georgia,serif`;L=cwrap(c,x.text,tw);return L.reduce((a,l)=>a+px*1.45+(l.gap?px*.5:0),0)};let h=fit();while(h>CH*.5&&px>26){px-=2;h=fit()}
+  let y=bottom-h;c.textAlign="left";c.fillStyle="#fff";c.shadowColor="rgba(0,0,0,.6)";c.shadowBlur=8;for(const l of L){c.fillText(l.t,m,y);y+=px*1.45+(l.gap?px*.5:0)}c.shadowBlur=0;
+  c.textAlign="center";c.fillStyle="#e5c07b";c.font='700 40px "Playfair Display",serif';try{c.letterSpacing="8px"}catch(e){}c.fillText("ROOM 18",CW/2+4,CH-104);try{c.letterSpacing="0px"}catch(e){}c.fillStyle="#c9a3b4";c.font='500 22px Poppins,sans-serif';c.fillText("by IniArt™ · love & romance",CW/2,CH-54);
+  out.push(cv)}return out}
+async function shareSlides(title,S){const {box}=openSheet('<p class="note" style="text-align:center">Making your slides…</p>');const cvs=await slideCanvases(title,S);let fs=null;
+ box.innerHTML=`<h2 style="margin-top:0">💌 ${cvs.length} slides</h2><div class="cards">${cvs.map(c=>`<img src="${c.toDataURL("image/jpeg",.8)}" alt="">`).join("")}</div><button class="btn gold" id="cdShare" style="width:100%;margin-top:12px">Share slides</button><button class="btn" id="cdSave" style="width:100%;margin-top:10px">Save to phone</button>`;
+ const files=async()=>fs||(fs=await Promise.all(cvs.map((c,i)=>new Promise(r=>c.toBlob(b=>r(new File([b],`room18-${title.toLowerCase().replace(/\W+/g,"-").slice(0,30)}-${i+1}.jpg`,{type:"image/jpeg"})),"image/jpeg",.9)))));
+ const save=fs=>{fs.forEach((f,i)=>setTimeout(()=>{const u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)},i*500));toast(`Saved ${fs.length} slides`)};
+ $("cdShare").onclick=async()=>{const f=await files();if(navigator.canShare&&navigator.canShare({files:f})){try{await navigator.share({files:f})}catch(e){}}else{save(f);toast("Saved. Share them from your gallery.")}};$("cdSave").onclick=async()=>save(await files())}
 async function shareCard(it,kind){let t=it.dataset.t||"",h=it.querySelector("h3"),title="";if(h){title=h.textContent;t=t.slice(title.length).trim()}else if(kind==="Story"||kind==="Love letter"&&false){const i=t.indexOf("\n\n");if(i>0&&i<90){title=t.slice(0,i);t=t.slice(i+2)}}
  const {box,close}=openSheet('<p class="note" style="text-align:center">Making your card…</p>');const cvs=await cardCanvases(t,kind,title);
  box.innerHTML=`<h2 style="margin-top:0">💌 Your card${cvs.length>1?`s (${cvs.length})`:""}</h2><div class="cards">${cvs.map(c=>`<img src="${c.toDataURL("image/jpeg",.85)}" alt="ROOM 18 card">`).join("")}</div>
@@ -608,10 +631,13 @@ const storyS=guard(async id=>{const x=ls.get("stories",[]).find(s=>s.id===id)||{
  const j=await api("/story/"+id+"?uid="+uid);const e=$("sBody");if(!e||!unlocked)return;
  if(j.body){const t=j.title+"\n\n"+j.body,act=`<div class="item" data-room="1" data-t="${esc(t)}" style="margin-top:20px">${acts(t,"Story",false)}</div>`;
   const asText=()=>{e.innerHTML=`<div class="reader">${esc(j.body)}</div>${act}${j.slides&&j.slides.length?'<button class="btn" id="asSl" style="width:100%;margin-top:10px">🖼 Back to illustrated slides</button>':""}`;wireRoom(V);if($("asSl"))$("asSl").onclick=asSlides};
-  const asSlides=()=>{const S=j.slides,n=S.length;e.innerHTML=`<div class="slides" id="sl">${S.map(x=>`<div class="slide">${x.img?`<img src="${API}/img/${x.img}" alt="" loading="lazy">`:""}<div class="stxt">${esc(x.text)}</div></div>`).join("")}<div class="slide end"><div style="font-size:42px">❤️</div><h2>The end</h2><p class="note">Loved it? Save it or share it.</p></div></div>
-   <div class="snav"><button id="sPrev" aria-label="Previous">‹</button><b id="sCnt">1 / ${n+1}</b><button id="sNext" aria-label="Next">›</button></div>${act}<button class="btn" id="asTx" style="width:100%;margin-top:10px">📄 Read as plain text</button>`;
+  const asSlides=()=>{const S=j.slides,n=S.length,sz=t=>{const w=t.split(/\s+/).length;return w<25?"s1":w<=45?"s2":w<=70?"s3":"s4"};
+   e.innerHTML=`<div class="slides" id="sl">${S.map((x,i)=>`<div class="slide ov" style="${x.img?`background-image:url(${API}/img/${x.img})`:""}"><span class="sn">${i+1} / ${n}</span><div class="stxt ${sz(x.text)}">${esc(x.text)}</div></div>`).join("")}<div class="slide ov end" style="justify-content:center;align-items:center;text-align:center"><div style="position:relative"><div style="font-size:46px">❤️</div><h2>The end</h2><p class="note">Loved it? Save it or share the slides.</p></div></div></div>
+   <div class="snav"><button id="sPrev" aria-label="Previous">‹</button><b id="sCnt">1 / ${n+1}</b><button id="sNext" aria-label="Next">›</button></div>
+   <button class="btn gold" id="shSl" style="width:100%">💌 Share these slides</button>${act}<button class="btn" id="asTx" style="width:100%;margin-top:10px">📄 Read as plain text</button>`;
    wireRoom(V);const sl=$("sl"),w=()=>sl.clientWidth+12,idx=()=>Math.round(sl.scrollLeft/w());
-   sl.onscroll=()=>{$("sCnt").textContent=`${idx()+1} / ${n+1}`};$("sPrev").onclick=()=>sl.scrollTo({left:(idx()-1)*w(),behavior:"smooth"});$("sNext").onclick=()=>sl.scrollTo({left:(idx()+1)*w(),behavior:"smooth"});$("asTx").onclick=asText};
+   sl.onscroll=()=>{$("sCnt").textContent=`${idx()+1} / ${n+1}`};$("sPrev").onclick=()=>sl.scrollTo({left:(idx()-1)*w(),behavior:"smooth"});$("sNext").onclick=()=>sl.scrollTo({left:(idx()+1)*w(),behavior:"smooth"});$("asTx").onclick=asText;
+   $("shSl").onclick=()=>shareSlides(j.title,S)};
   (j.slides&&j.slides.length?asSlides:asText)();return}
  if(j.pro){e.innerHTML=`${x.cover?`<img src="${API}/img/${x.cover}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:20px;margin-bottom:14px;filter:blur(1.5px) brightness(.8)">`:""}<div class="reader" style="opacity:.75">${esc(x.teaser)}…</div><div class="item" style="text-align:center;margin-top:18px"><h3>👑 This is a Pro story</h3><p class="note">Become Pro to read it, and every new story we add.</p><button class="btn gold" id="sPro" style="width:100%">See Pro</button></div>`;$("sPro").onclick=()=>proSheet("story");return}
  e.innerHTML=`<p class="note">${esc(j.error||"Could not open this story.")}</p>`});
@@ -679,31 +705,39 @@ function itemEdit(x){x={pro:0,live:1,title:"",text:"",cat:"",...x};const sn=(ASE
  $("iS").onclick=async()=>{const b=$("iS");b.disabled=true;const r=await A("/admin/item",{id:x.id,sec:x.sec,cat:$("iCat")?$("iCat").value.trim():"",title:$("iT")?$("iT").value:"",text:$("iX").value,pro:$("iP").classList.contains("on"),live:$("iL").classList.contains("on")});b.disabled=false;
   if(r.error)return toast(r.error);toast("Saved ✓");refreshItems();history.back()};
  if($("iD"))$("iD").onclick=async()=>{if(!confirm("Delete this for good?"))return;const r=await A("/admin/item",{action:"delete",id:x.id});if(r.error)return toast(r.error);toast("Deleted");refreshItems();history.back()}}
-// ✨ illustrated slides editor (admin)
-async function slidesEdit(x){let S=[];try{S=JSON.parse(x.slides||"[]")}catch(e){}let style=ls.get("artStyle","moody"),busy=false;
+// ✨ illustrated slides editor (admin): slides are grouped into scenes; each scene has one picture
+async function slidesEdit(x){let S=[],cast="";try{S=JSON.parse(x.slides||"[]")}catch(e){}if(S[0]&&S[0].cast)cast=S[0].cast;let style=ls.get("artStyle","moody"),busy=false;
  V.innerHTML=`${backBtn()}<h1>Illustrated slides</h1><p class="sub">${esc(x.title)}</p><div id="sBox"><p class="note">Loading…</p></div>`;wireBack();
- if(!S.length){$("sBox").innerHTML='<p class="note">✨ Reading your story and planning the pictures… (about 10 seconds)</p>';const j=await A("/admin/story/plan",{id:x.id});if(j.error){$("sBox").innerHTML=`<p class="note">${esc(j.error)}</p>`;return}S=j.slides}
- const draw=()=>{const B=$("sBox");if(!B)return;B.innerHTML=`<label>Picture style</label><div class="chips" id="aStyle">${[["moody","🍷 Moody painting"],["silhouette","🌆 Silhouettes"],["watercolor","🎨 Watercolour"]].map(([k,t])=>`<button class="chip ${k===style?"on":""}" data-st="${k}">${t}</button>`).join("")}</div>
-  <button class="btn gold" id="pAll" style="width:100%;margin-bottom:6px">🎨 Paint all missing pictures (${S.filter(s=>!s.img).length})</button><p class="note" id="pMsg" style="text-align:center;margin:0 0 12px">Each picture takes about 5–10 seconds.</p>
-  ${S.map((s,i)=>`<div class="sedit" data-i="${i}"><b style="color:var(--gold)">Slide ${i+1}</b>${s.img?`<img src="${API}/img/${s.img}" alt="" style="margin-top:8px">`:'<div class="ph" style="margin-top:8px">No picture yet</div>'}
-   <label>Picture description</label><textarea class="sp" rows="2">${esc(s.prompt||"")}</textarea><button class="btn sm sP" style="width:100%;margin-top:8px;padding:10px">${s.img?"🎨 Paint again":"🎨 Paint this picture"}</button>
-   <label>Words on this slide</label><textarea class="stx" rows="4">${esc(s.text||"")}</textarea>
-   <div class="row" style="margin-top:8px"><button class="btn sU">↑</button><button class="btn sDn">↓</button><button class="btn sX" style="color:#ff8fab">Remove</button></div></div>`).join("")}
-  <button class="btn" id="sAdd" style="width:100%">＋ Add a slide</button><button class="btn" id="sRe" style="width:100%;margin-top:10px">↻ Start over from the story text</button>
-  ${S.length?'<button class="btn" id="sOff" style="width:100%;margin-top:10px;color:#ff8fab">Remove all slides (plain text story)</button>':""}
+ const plan=async()=>{$("sBox").innerHTML='<p class="note">✨ Reading your story and planning the scenes… (about 10–20 seconds)</p>';const j=await A("/admin/story/plan",{id:x.id});if(j.error){$("sBox").innerHTML=`<p class="note">${esc(j.error)}</p>`;return false}S=j.slides;cast=j.cast||"";return true};
+ if(!S.length&&!(await plan()))return;
+ const first=i=>i===0||S[i-1].scene!==S[i].scene,head=i=>{let k=i;while(k>0&&S[k-1].scene===S[i].scene)k--;return k};
+ const draw=()=>{const B=$("sBox");if(!B)return;let sc=0;const missing=S.filter((t,i)=>first(i)&&!t.img).length;
+  B.innerHTML=`<label>Picture style</label><div class="chips" id="aStyle">${[["moody","🍷 Moody painting"],["silhouette","🌆 Silhouettes"],["watercolor","🎨 Watercolour"]].map(([k,t])=>`<button class="chip ${k===style?"on":""}" data-st="${k}">${t}</button>`).join("")}</div>
+  <label>How the characters look (same in every picture)</label><textarea id="sCast" rows="2" placeholder="the woman: young Black woman, braids, burgundy dress; the man: tall, beard, white shirt">${esc(cast)}</textarea>
+  <button class="btn gold" id="pAll" style="width:100%;margin:12px 0 6px">🎨 Paint all missing pictures (${missing})</button><p class="note" id="pMsg" style="text-align:center;margin:0 0 6px">${S.length} slides · ${S.filter((t,i)=>first(i)).length} pictures. Each takes about 5–10 seconds.</p>
+  ${S.map((t,i)=>(first(i)?`<div class="scene">Scene ${++sc}</div><div class="sedit" data-i="${i}">${t.img?`<img src="${API}/img/${t.img}" alt="">`:'<div class="ph">No picture yet</div>'}
+    <label>What the picture shows</label><textarea class="sp" rows="3">${esc(t.prompt||"")}</textarea><button class="btn sm sP" style="width:100%;margin-top:8px;padding:10px">${t.img?"🎨 Paint again":"🎨 Paint this picture"}</button>`:`<div class="sedit" data-i="${i}"><p class="note" style="margin:0">↑ Same picture as the slide above</p>`)+
+   `<label>Slide ${i+1} words</label><textarea class="stx" rows="4">${esc(t.text||"")}</textarea>
+    <div class="row" style="margin-top:8px">${first(i)?(i>0?'<button class="btn sJ">⤴ Use picture above</button>':""):'<button class="btn sN">🖼 Own picture</button>'}<button class="btn sX" style="color:#ff8fab">Remove</button></div></div>`).join("")}
+  <button class="btn" id="sAdd" style="width:100%">＋ Add a slide at the end</button><button class="btn" id="sRe" style="width:100%;margin-top:10px">↻ Plan again from the story text</button>
+  ${x.slides?'<button class="btn" id="sOff" style="width:100%;margin-top:10px;color:#ff8fab">Remove all slides (plain text story)</button>':""}
   <button class="btn pri sticky" id="sSave" style="width:100%;margin-top:16px">Save slides</button>`;
   B.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{style=b.dataset.st;ls.set("artStyle",style);B.querySelectorAll("[data-st]").forEach(c=>c.classList.toggle("on",c===b))});
-  B.querySelectorAll(".sedit").forEach(el=>{const i=+el.dataset.i;el.querySelector(".sp").oninput=e=>S[i].prompt=e.target.value;el.querySelector(".stx").oninput=e=>S[i].text=e.target.value;
-   el.querySelector(".sP").onclick=()=>paint([i]);el.querySelector(".sX").onclick=()=>{S.splice(i,1);draw()};
-   el.querySelector(".sU").onclick=()=>{if(i>0){[S[i-1],S[i]]=[S[i],S[i-1]];draw()}};el.querySelector(".sDn").onclick=()=>{if(i<S.length-1){[S[i+1],S[i]]=[S[i],S[i+1]];draw()}}});
-  $("pAll").onclick=()=>paint(S.map((s,i)=>s.img?-1:i).filter(i=>i>=0));
-  $("sAdd").onclick=()=>{S.push({text:"",prompt:"",img:0});draw()};
-  $("sRe").onclick=async()=>{if(!confirm("Start over? Pictures you haven't saved will be lost."))return;$("sBox").innerHTML='<p class="note">✨ Planning again…</p>';const j=await A("/admin/story/plan",{id:x.id});if(j.error)return toast(j.error);S=j.slides;draw()};
+  $("sCast").oninput=e=>cast=e.target.value;
+  B.querySelectorAll(".sedit").forEach(el=>{const i=+el.dataset.i,q=c=>el.querySelector(c);
+   if(q(".sp"))q(".sp").oninput=e=>S[i].prompt=e.target.value;q(".stx").oninput=e=>S[i].text=e.target.value;if(q(".sP"))q(".sP").onclick=()=>paint([i]);
+   q(".sX").onclick=()=>{if(first(i)&&S[i+1]&&S[i+1].scene===S[i].scene){S[i+1].prompt=S[i].prompt;}S.splice(i,1);draw()};
+   if(q(".sJ"))q(".sJ").onclick=()=>{const h=head(i-1),sc0=S[i].scene;for(let k=i;k<S.length&&S[k].scene===sc0;k++){S[k].scene=S[h].scene;S[k].img=S[h].img}draw()};
+   if(q(".sN"))q(".sN").onclick=()=>{const ns=Math.max(...S.map(t=>t.scene))+1,old=S[i].scene;for(let k=i;k<S.length&&S[k].scene===old;k++){S[k].scene=ns;S[k].img=0}S[i].prompt=S[i].prompt||"";draw()}});
+  $("pAll").onclick=()=>paint(S.map((t,i)=>first(i)&&!t.img?i:-1).filter(i=>i>=0));
+  $("sAdd").onclick=()=>{S.push({text:"",prompt:"",img:0,scene:Math.max(-1,...S.map(t=>t.scene))+1});draw()};
+  $("sRe").onclick=async()=>{if(!confirm("Plan again? Pictures you haven't saved will be lost."))return;if(await plan())draw()};
   if($("sOff"))$("sOff").onclick=async()=>{if(!confirm("Remove all slides? The story stays as plain text."))return;const r=await A("/admin/story/slides",{id:x.id,slides:[]});if(r.error)return toast(r.error);x.slides=null;toast("Slides removed");history.back()};
-  $("sSave").onclick=async()=>{const r=await A("/admin/story/slides",{id:x.id,slides:S});if(r.error)return toast(r.error);x.slides=JSON.stringify(S);toast(`Saved ✓ ${r.slides} slides`);history.back()}};
- async function paint(list){if(busy)return toast("Still painting… wait a moment");if(!list.length)return toast("Every slide already has a picture");busy=true;let done=0;
+  $("sSave").onclick=async()=>{const r=await A("/admin/story/slides",{id:x.id,slides:S,cast});if(r.error)return toast(r.error);x.slides=JSON.stringify(S.map((t,i)=>i?t:{...t,cast}));toast(`Saved ✓ ${r.slides} slides`);history.back()}};
+ async function paint(list){if(busy)return toast("Still painting… wait a moment");if(!list.length)return toast("Every scene already has a picture");busy=true;let done=0;
   for(const i of list){const m=$("pMsg");if(m)m.textContent=`🎨 Painting picture ${done+1} of ${list.length}… keep this screen open`;
-   const j=await A("/admin/story/paint",{id:x.id,prompt:S[i].prompt||S[i].text.slice(0,200),style});if(j.img)S[i].img=j.img;else{toast(j.error||"Couldn't paint");break}done++;draw();const m2=$("pMsg");if(m2)m2.textContent=`🎨 Painted ${done} of ${list.length}`}
+   const j=await A("/admin/story/paint",{id:x.id,prompt:S[i].prompt||S[i].text.slice(0,200),cast,style});if(!j.img){toast(j.error||"Couldn't paint");break}
+   for(let k=i;k<S.length&&S[k].scene===S[i].scene;k++)S[k].img=j.img;done++;draw()}
   busy=false;draw();if(done)toast(`Painted ${done} picture${done>1?"s":""} ✓ Remember to Save`)}
  draw()}
 function storyEdit(x){x=x||{title:"",body:"",pro:1,live:1};
