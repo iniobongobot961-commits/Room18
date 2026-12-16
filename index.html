@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ROOM 18 by IniArt™</title>
-<meta name="description" content="Love, romance and closeness for married couples.">
+<meta name="description" content="Love, romance and closeness for adults in love.">
 <meta name="theme-color" content="#170910">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -63,10 +63,18 @@ nav button.on{color:var(--gold);background:#2c1422}nav svg{width:22px;height:22p
 .switch{width:50px;height:28px;border-radius:999px;background:#4a2537;position:relative;flex:none}.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}.switch.on{background:var(--rose)}.switch.on::after{left:25px}
 .foot{text-align:center;color:var(--sub);font-size:12px;margin:26px 0 8px}
 .empty{text-align:center;color:var(--sub);padding:40px 10px}
+.tag{display:inline-block;font:700 11px Poppins;padding:2px 8px;border-radius:999px;background:var(--gold);color:#2a1220;vertical-align:middle;margin-left:6px}.tag.g{background:#3a1a2b;color:var(--sub);border:1px solid var(--line)}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.plan{padding:14px;border-radius:16px;border:2px solid var(--line);background:var(--card);text-align:left}.plan.on{border-color:var(--gold);background:#3a1a2b}.plan b{display:block;font-size:20px;color:var(--gold)}.plan small{color:var(--sub)}
+.perks{margin:6px 0 4px;padding:0;list-style:none}.perks li{padding:6px 0 6px 28px;position:relative}.perks li::before{content:"✓";position:absolute;left:4px;color:var(--gold);font-weight:700}
+.code{font:700 22px/1 ui-monospace,Menlo,monospace;letter-spacing:2px;color:var(--gold);text-align:center;padding:16px;border:1px dashed var(--gold);border-radius:14px;margin:10px 0;user-select:all}
+.note{font-size:13px;color:var(--sub)}.btn[disabled]{opacity:.6}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.stat b{display:block;font-size:24px;color:var(--gold)}.stat small{color:var(--sub)}
+.arow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;width:100%;text-align:left}.arow small{color:var(--sub)}
+textarea.big{min-height:46vh;font:500 16px/1.6 "Playfair Display",serif}
 </style>
 </head>
 <body>
-<header><div class="logo">ROOM 18<small>by IniArt™ · for married couples</small></div>
+<header><div class="logo">ROOM 18<small>by IniArt™ · love & romance</small></div>
  <button class="ib" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main class="wrap" id="view"></main>
 <nav><div class="in">
@@ -85,7 +93,7 @@ notes:[
 "You still give me butterflies. After everything, you still do.",
 "If I had one wish today, it would be five more minutes in your arms.",
 "Thank you for the little things you do that nobody sees. I see them. I love you for them.",
-"You are not just my spouse. You are my best friend and my favourite person.",
+"You are not just my partner. You are my best friend and my favourite person.",
 "Hey you. Yes, you. You look good today. I noticed.",
 "I miss you, and we only saw each other this morning. That's how serious this thing is.",
 "Whatever happens today, remember you have someone at home cheering for you.",
@@ -113,9 +121,9 @@ dates:[
 ["Memory lane night","Bring out your wedding album or old photos and tell each other what you were thinking and feeling at each moment."],
 ["Rooftop or balcony stars","Take two chairs outside, share a drink, and talk about the dreams you have for the next five years."],
 ["Cook together challenge","Pick a dish neither of you has cooked before. Cook it together. Laugh at the mistakes."],
-["Love letters swap","Each write a one-page letter about why you married the other. Read them aloud to each other."],
+["Love letters swap","Each write a one-page letter about why you chose each other. Read them aloud to each other."],
 ["Dance in the sitting room","Play the songs from your wedding or courtship and dance like nobody's watching. Because nobody is."],
-["Breakfast in bed","Wake up early and surprise your spouse with breakfast and a small handwritten note on the tray."],
+["Breakfast in bed","Wake up early and surprise your love with breakfast and a small handwritten note on the tray."],
 ["Small chops and a movie","Make a cosy corner with pillows, get small chops or popcorn, and watch a romantic film together."],
 ["Walk and talk","Take an evening walk with no phones. Ask each other the questions from the Talk cards."],
 ["Recreate your first date","Same place, same food, or as close as you can get. Talk about what has changed since then."],
@@ -123,7 +131,7 @@ dates:[
 ["Game night for two","Ludo, Whot, Scrabble or cards. Loser gives the winner a 10-minute massage."],
 ["Plan a dream trip","Even if it's years away, plan your dream holiday together: where, how long, what you'll do."],
 ["Picnic anywhere","A park, the beach, or a mat on the floor. Pack fruit, sandwiches and a cold drink."],
-["Gratitude evening","Each list ten things you love about your marriage right now. Share them slowly, one by one."],
+["Gratitude evening","Each list ten things you love about your relationship right now. Share them slowly, one by one."],
 ["Learn something together","A dance video, a new recipe or a language. Learning side by side brings you closer."],
 ["Sunrise together","Wake up early, sit together and watch the sun come up. Pray or just enjoy the quiet."],
 ["Phone-free Sunday","Put both phones away for a whole afternoon. Rest, talk, nap, cuddle."],
@@ -132,7 +140,7 @@ dates:[
 ],
 talk:[
 "What was the moment you knew I was the one?","What's one thing I do that makes you feel really loved?","What's your favourite memory of us so far?",
-"If we could relive one day of our marriage, which would it be?","What's something you've always wanted to try together?","When do you feel closest to me?",
+"If we could relive one day of our relationship, which would it be?","What's something you've always wanted to try together?","When do you feel closest to me?",
 "What's one small thing I can do this week to make your life easier?","What dream of yours do you want me to support more?","What did you admire about me when we first met?",
 "What's one thing you want our home to always feel like?","What's a habit of mine you secretly find cute?","What's something you've never told me but want to?",
 "How do you like to be comforted when you're stressed?","What does a perfect weekend with me look like?","Which couple inspires you, and why?",
@@ -140,7 +148,7 @@ talk:[
 "What song reminds you of us?","What's your love language right now: words, time, touch, gifts or help?","Where do you see us in ten years?",
 "What's one fear you'd like me to understand better?","What makes you laugh the most about me?","How can I pray for you this month?",
 "What tradition do you want our family to keep forever?","What's something new you'd love us to learn together?","What do you need more of from me: time, words or touch?",
-"What was the best surprise I ever gave you?","What part of our wedding day do you remember most?","What's one thing about our marriage you're grateful for today?"
+"What was the best surprise I ever gave you?","What part of our wedding day do you remember most?","What's one thing about us you're grateful for today?"
 ],
 challenge:[
 "Send a sweet message before 10am.","Give a 20-second hug when you see each other.","Say \"thank you\" for one specific thing they did today.","Cook or buy their favourite snack.",
@@ -183,7 +191,7 @@ tonight:[
 ["Dance close","One slow song, lights off, just holding each other."],
 ["Bath for two","A warm bath, bubbles if you have them, and quiet conversation."],
 ["Weekend getaway plan","Plan a short trip just for the two of you. Anticipation is half the romance."],
-["Let them choose","Tonight, ask your spouse what would make them feel most loved, and do exactly that."]
+["Let them choose","Tonight, ask your partner what would make them feel most loved, and do exactly that."]
 ],
 stories:[
 ["The Power Cut","It was the third night of no light in the estate, and the generator had finally given up too. Adaeze laughed when she heard Emeka hit his knee against the centre table in the dark.\n\n\"Ten years of marriage,\" she said, \"and you still don't know where the table is.\"\n\n\"I know where you are,\" he said, finding her hand. \"That's what matters.\"\n\nShe lit the old candle they kept for emergencies. In the small yellow light, he looked younger, like the boy who used to wait outside her hostel with roasted corn. The children were at her mother's for the holiday. The house was quiet. No TV, no phones charged, no excuses.\n\nThey sat on the rug and talked, really talked, the way they hadn't in months. About the bills, yes, but also about the dreams they had pushed aside: the small farm, the trip to Calabar, the song he used to sing to her.\n\n\"Sing it,\" she said.\n\nHe groaned, then sang, badly and beautifully. She leaned into him, her head on his shoulder, and the heat of the night didn't feel like heat anymore. It felt like being twenty-three again.\n\nWhen the candle burned low, he kissed her slowly, the way he did before life got busy. She didn't need light to find her way to him.\n\nThe power came back at 2am. Neither of them noticed."],
@@ -193,9 +201,9 @@ stories:[
 learn:[
 ["Desire isn't always spontaneous","Many people, especially women, experience \"responsive desire\": the wanting comes after closeness begins, not before. That's normal, not a problem. Start with affection, warmth and touch without pressure, and desire often follows. Waiting for both of you to \"feel like it\" at the same moment can leave you waiting a long time."],
 ["Romance starts in the morning","Intimacy at night is shaped by the whole day. A kind word, help with chores, a hug in the kitchen, a sweet message at work: these build closeness long before bedtime. Couples who feel connected during the day find it much easier to connect at night."],
-["Talk about it (yes, really)","Many married couples never talk about what they enjoy, what they don't, or what they'd like to try. Choose a calm moment, not in bed and not after an argument. Use \"I love it when…\" instead of \"You never…\". Listen without laughing or judging. Respect every \"no\"."],
-["Slow down","Rushing is one of the most common complaints in marriages. Make time for long kisses, touch, compliments and closeness before anything else. Slowing down builds trust, comfort and pleasure for both of you."],
-["Stress, tiredness and life","Work, children, money and health all affect desire. It's not a sign that love is gone. Share the load at home, protect your rest, and plan time for each other the way you plan other important things. If problems continue, a doctor or a marriage counsellor can really help; there's no shame in asking."],
+["Talk about it (yes, really)","Many couples never talk about what they enjoy, what they don't, or what they'd like to try. Choose a calm moment, not in bed and not after an argument. Use \"I love it when…\" instead of \"You never…\". Listen without laughing or judging. Respect every \"no\"."],
+["Slow down","Rushing is one of the most common complaints in relationships. Make time for long kisses, touch, compliments and closeness before anything else. Slowing down builds trust, comfort and pleasure for both of you."],
+["Stress, tiredness and life","Work, children, money and health all affect desire. It's not a sign that love is gone. Share the load at home, protect your rest, and plan time for each other the way you plan other important things. If problems continue, a doctor or a relationship counsellor can really help; there's no shame in asking."],
 ["Keep the friendship alive","The strongest intimate lives are built on friendship: laughing together, having fun, being kind. Keep dating each other, keep flirting, keep your sense of humour. Lovers who are also friends last."]
 ],
 deep:[
@@ -211,6 +219,20 @@ const $=id=>document.getElementById(id),V=$("view");
 const ls={get:(k,d)=>{try{const v=localStorage.getItem("r18_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem("r18_"+k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 let toastT;const toast=t=>{let e=document.querySelector(".toast");if(!e){e=document.createElement("div");e.className="toast";document.body.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2200)};
+// ---------- server (Pro, AI letters, stories) ----------
+const API="https://room18-server.iniobongobot961.workers.dev";
+const uid=(()=>{let u=ls.get("uid","");if(!/^u_[a-z0-9]{16,32}$/.test(u)){u="u_"+Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(36).padStart(2,"0")).join("").slice(0,20);ls.set("uid",u)}return u})();
+async function api(path,o={}){try{const h={"Content-Type":"application/json"};if(o.pin)h["X-Pin"]=o.pin;
+ const r=await fetch(API+path,{method:o.body?"POST":"GET",headers:h,body:o.body?JSON.stringify(o.body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok&&!j.error)j.error="Something went wrong. Try again.";j._s=r.status;return j}
+ catch(e){return {error:"No internet connection. Try again.",_s:0}}}
+let ME=ls.get("me",{pro:false,until:0,code:"",letters:{left:3,limit:3}}),INFO=ls.get("info",null);
+const proNow=()=>!!ME.pro&&ME.until>Date.now();
+async function refreshMe(){const j=await api("/me?uid="+uid);if(!j.error){ME=j;ls.set("me",j)}return ME}
+async function refreshInfo(){const j=await api("/info");if(!j.error){INFO=j;ls.set("info",j)}return INFO}
+const naira=n=>"₦"+Number(n||0).toLocaleString("en-NG");
+const fdate=t=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+function openSheet(html){const s=document.createElement("div");s.className="sheet";s.innerHTML=`<div class="box">${html}</div>`;history.pushState({s:1},"");document.body.appendChild(s);
+ const close=()=>{if(document.body.contains(s))history.back()};s.onclick=e=>{if(e.target===s)close()};return {s,box:s.firstChild,close}}
 // ---------- saving, copying, sharing ----------
 const saved=()=>ls.get("saved",[]);const isSaved=t=>saved().some(s=>s.t===t);
 function toggleSave(t,kind,b){let S=saved();if(isSaved(t)){S=S.filter(s=>s.t!==t);toast("Removed from Saved")}else{S.unshift({t,kind,at:Date.now()});toast("Saved ♥")}ls.set("saved",S);if(b){b.classList.toggle("on",isSaved(t));b.innerHTML=isSaved(t)?"♥ Saved":"♡ Save"}}
@@ -229,15 +251,15 @@ function setTab(t){tab=t;document.querySelectorAll("nav [data-tab]").forEach(b=>
  if(t==="lounge")go(lounge);else if(t==="saved")go(savedView);else go(room)}
 document.querySelectorAll("nav [data-tab]").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 // ---------- THE LOUNGE ----------
-function lounge(){V.innerHTML=`<h1>The Lounge</h1><p class="sub">Little ways to keep your marriage warm, every day.</p>
+function lounge(){V.innerHTML=`<h1>The Lounge</h1><p class="sub">Little ways to keep your love warm, every day.</p>
  <div class="grid">
-  <button class="tile wide" data-go="today"><i>💌</i><b>Today's love note</b><small>A fresh note to send your spouse</small></button>
+  <button class="tile wide" data-go="today"><i>💌</i><b>Today's love note</b><small>A fresh note to send your love</small></button>
   <button class="tile" data-go="notes"><i>💬</i><b>Love notes</b><small>${C.notes.length} sweet messages</small></button>
   <button class="tile" data-go="dates"><i>🕯️</i><b>Date nights</b><small>${C.dates.length} ideas, home and out</small></button>
   <button class="tile" data-go="talk"><i>🃏</i><b>Talk cards</b><small>Questions that bring you closer</small></button>
   <button class="tile" data-go="challenge"><i>🔥</i><b>30-day challenge</b><small>${(ls.get("ch",[])).length}/30 done</small></button>
   <button class="tile" data-go="special"><i>🎉</i><b>Special days</b><small>Anniversary, sorry, birthday…</small></button>
-  <button class="tile" data-go="letter"><i>✍️</i><b>Letter writer</b><small>Write a love letter in a minute</small></button>
+  <button class="tile" data-go="letter"><i>✍️</i><b>Letter writer</b><small>✨ AI writes it for you in seconds</small></button>
  </div><p class="foot">ROOM 18 by IniArt™</p>`;
  V.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go({today,notes,dates,talk,challenge,special,letter}[b.dataset.go]))}
 function today(){const d=Math.floor(Date.now()/864e5),t=C.notes[d%C.notes.length];
@@ -259,23 +281,65 @@ function challenge(){const done=ls.get("ch",[]);
 function special(cat){const cats=Object.keys(C.special);cat=cat||cats[0];
  V.innerHTML=`${backBtn()}<h1>Special days</h1><p class="sub">The right words for the moments that matter.</p><div class="chips">${cats.map(c=>`<button class="chip ${c===cat?"on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>${C.special[cat].map(t=>item(t,cat)).join("")}`;
  wireBack();wireActs(V);V.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>special(b.dataset.c))}
-// ✍️ letter writer: their details + a tone = a ready letter
+// ✍️ letter writer: AI (server) or quick templates (works offline)
 function letter(){const L=ls.get("letter",{});
- V.innerHTML=`${backBtn()}<h1>Letter writer</h1><p class="sub">Fill in a few details and get a heartfelt letter to send or read aloud.</p>
-  <label>Your spouse's name</label><input id="lName" value="${esc(L.name||"")}" placeholder="e.g. Ada">
+ V.innerHTML=`${backBtn()}<h1>Letter writer</h1><p class="sub">Tell us a little. ✨ AI writes a love letter just for them.</p>
+  <label>Their name</label><input id="lName" value="${esc(L.name||"")}" placeholder="e.g. Ada">
   <label>What you call them (optional)</label><input id="lPet" value="${esc(L.pet||"")}" placeholder="e.g. my sunshine, baby, Mummy Chidi">
-  <label>Years married</label><input id="lYears" inputmode="numeric" value="${esc(L.years||"")}" placeholder="e.g. 7">
+  <label>Years together (optional)</label><input id="lYears" inputmode="numeric" value="${esc(L.years||"")}" placeholder="e.g. 7">
   <label>One thing you love about them</label><input id="lLove" value="${esc(L.love||"")}" placeholder="e.g. how patient you are with me">
   <label>A favourite memory together</label><input id="lMem" value="${esc(L.mem||"")}" placeholder="e.g. our first trip to Calabar">
-  <label>Tone</label><div class="chips" id="lTone">${["Sweet","Deep","Playful"].map((t,i)=>`<button class="chip ${i===(L.tone||0)?"on":""}" data-tone="${i}">${t}</button>`).join("")}</div>
-  <button class="btn pri" id="lGo" style="width:100%">Write my letter</button><div id="lOut"></div>`;
+  <label>Anything else you want to say? (optional)</label><textarea id="lExtra" rows="2" placeholder="e.g. sorry for last week, thank you for this year">${esc(L.extra||"")}</textarea>
+  <label>Tone</label><div class="chips" id="lTone">${["Sweet","Deep","Playful","Romantic"].map((t,i)=>`<button class="chip ${i===(L.tone||0)?"on":""}" data-tone="${i}">${t}</button>`).join("")}</div>
+  <button class="btn pri" id="lAI" style="width:100%">✨ Write it with AI</button>
+  <p class="note" id="lLeft" style="text-align:center;margin:8px 0 4px"></p>
+  <button class="btn" id="lGo" style="width:100%">Quick letter (no internet needed)</button><div id="lOut"></div>`;
  wireBack();let tone=L.tone||0;V.querySelectorAll("[data-tone]").forEach(b=>b.onclick=()=>{tone=+b.dataset.tone;V.querySelectorAll("[data-tone]").forEach(x=>x.classList.toggle("on",x===b))});
- $("lGo").onclick=()=>{const d={name:$("lName").value.trim()||"my love",pet:$("lPet").value.trim(),years:$("lYears").value.trim(),love:$("lLove").value.trim()||"the way you love me",mem:$("lMem").value.trim(),tone};ls.set("letter",d);
+ const left=()=>{const e=$("lLeft");if(!e)return;const l=ME.letters||{};e.innerHTML=proNow()?`👑 Pro · ${l.left??"–"} AI letters left today`:`${l.left??3} free AI letter${l.left===1?"":"s"} left today · <button class="linkb" id="lPro" style="color:var(--gold);font-weight:600;text-decoration:underline">Get more with Pro</button>`;const p=$("lPro");if(p)p.onclick=()=>proSheet()};
+ left();refreshMe().then(left);
+ const get=()=>{const d={name:$("lName").value.trim(),pet:$("lPet").value.trim(),years:$("lYears").value.trim(),love:$("lLove").value.trim(),mem:$("lMem").value.trim(),extra:$("lExtra").value.trim(),tone};ls.set("letter",d);return d};
+ const show=t=>{$("lOut").innerHTML=`<div class="item" data-t="${esc(t)}" style="margin-top:16px"><p class="letter">${esc(t)}</p>${acts(t,"Love letter")}</div>`;wireActs($("lOut"));$("lOut").scrollIntoView({behavior:"smooth"})};
+ $("lAI").onclick=async()=>{const d=get();if(!d.name)return toast("Add their name first"),$("lName").focus();
+  const b=$("lAI");b.disabled=true;b.textContent="Writing your letter… ✍️";
+  const j=await api("/letter",{body:{uid,...d,tone:["sweet","deep","playful","romantic"][tone]}});
+  b.disabled=false;b.textContent="✨ Write another with AI";
+  if(j.text){ME.letters={left:j.left,limit:j.limit};ls.set("me",ME);left();return show(j.text)}
+  if(j.limit){ME.letters={...ME.letters,left:0};left();toast(j.error);if(!j.pro)proSheet("letters");return}
+  toast(j.error||"Try again");if(!j._s)toast("No internet. Try a Quick letter for now.")};
+ $("lGo").onclick=()=>{const d0=get(),d={...d0,name:d0.name||"my love",love:d0.love||"the way you love me"};
   const yrs=d.years?`${d.years} year${d.years==="1"?"":"s"}`:"all these years",call=d.pet||d.name;
   const T=[`My dear ${d.name},\n\nI just want to take a moment to tell you how much you mean to me. After ${yrs} together, you still make my heart smile.\n\nI love ${d.love}. ${d.mem?`I still think about ${d.mem}, and I smile every time.`:"Every memory with you is a treasure to me."}\n\nThank you for loving me, for standing by me, and for making our home a happy place. I would choose you again, every single time.\n\nForever yours,\n❤️`,
-   `${d.name},\n\nThere are things I don't say often enough, so let me write them down.\n\nIn ${yrs} of marriage, we have laughed, cried, prayed and grown. Through it all, you have been my safe place. I love ${d.love}. It is one of the many reasons I thank God for you.\n\n${d.mem?`When I remember ${d.mem}, I remember why I fell for you.`:"When I look back on our journey, I remember why I fell for you."} And when I look ahead, I see a future I want to build only with you.\n\nI am yours, completely.\n\nWith all my heart,\n❤️`,
+   `${d.name},\n\nThere are things I don't say often enough, so let me write them down.\n\nIn ${yrs} together, we have laughed, cried, prayed and grown. Through it all, you have been my safe place. I love ${d.love}. It is one of the many reasons I thank God for you.\n\n${d.mem?`When I remember ${d.mem}, I remember why I fell for you.`:"When I look back on our journey, I remember why I fell for you."} And when I look ahead, I see a future I want to build only with you.\n\nI am yours, completely.\n\nWith all my heart,\n❤️`,
    `Hey ${call} 😘,\n\nOfficial notice: after ${yrs}, I am still crazy about you. Doctors say there's no cure. 😄\n\nI love ${d.love}, and I love how you still put up with my wahala. ${d.mem?`Remember ${d.mem}? Best decision ever.`:"Every day with you is my favourite episode."}\n\nSo tonight, keep your evening free. You have a date with your biggest fan.\n\nYours (no refunds),\n❤️`];
-  const t=T[tone];$("lOut").innerHTML=`<div class="item" data-t="${esc(t)}" style="margin-top:16px"><p class="letter">${esc(t)}</p>${acts(t,"Love letter")}</div>`;wireActs($("lOut"));$("lOut").scrollIntoView({behavior:"smooth"})}}
+  show(T[tone===3?1:tone])}}
+// ---------- 👑 PRO ----------
+async function proSheet(why){const {box,close}=openSheet(`<p class="note" style="text-align:center">Loading…</p>`);
+ await Promise.all([refreshInfo(),refreshMe()]);const pl=(INFO&&INFO.plans)||{};let plan="year";
+ const perks=`<ul class="perks"><li>Pro stories in Room 18, with new ones added often</li><li>${INFO&&INFO.letters?`Up to ${INFO.letters.pro} AI love letters a day (free: ${INFO.letters.free})`:"More AI love letters every day"}</li><li>Support ROOM 18 and keep it growing</li></ul>`;
+ const restore=`<details style="margin-top:14px"><summary class="note" style="cursor:pointer">Have a Pro code? Use it on this phone</summary><input id="rcCode" placeholder="R18-XXXX-XXXX" autocapitalize="characters" style="margin-top:10px"><button class="btn" id="rcGo" style="width:100%;margin-top:8px">Use my code</button></details>`;
+ let html=`<h2 style="margin-top:0">👑 ROOM 18 Pro</h2>`;
+ if(proNow())html+=`<p>You're Pro until <b>${fdate(ME.until)}</b>. Thank you ❤️</p><p class="note">Your Pro code. Keep it private. Use it to get Pro on a new phone:</p><div class="code">${esc(ME.code)}</div><button class="btn" id="pCopy" style="width:100%">Copy code</button>`+(INFO&&INFO.sell?`<button class="btn pri" id="pMore" style="width:100%;margin-top:10px">Add more time</button>`:"");
+ else html+=(why==="letters"?`<p>You've used today's free AI letters. Pro gives you many more each day.</p>`:why==="story"?`<p>This story is for Pro members.</p>`:`<p>More love, more stories, more letters.</p>`)+perks;
+ if(!proNow()||INFO&&INFO.sell){html+=INFO&&INFO.sell?`<div id="pBuy"${proNow()?' hidden':''}><div class="plans">${Object.entries(pl).map(([k,p])=>`<button class="plan ${k===plan?"on":""}" data-p="${k}"><small>${esc(p.label)}</small><b>${naira(p.price)}</b><small>${k==="year"&&pl.month?`Save ${naira(pl.month.price*12-p.price)}`:"&nbsp;"}</small></button>`).join("")}</div>
+  <label>Email for your receipt (optional)</label><input id="pEmail" type="email" placeholder="you@example.com" value="${esc(ls.get("email",""))}">
+  <button class="btn gold" id="pPay" style="width:100%;margin-top:12px">Pay with Paystack</button><p class="note" style="text-align:center">Card, bank transfer or USSD. Paystack shows a plain receipt.</p></div>`:`<p class="note" style="text-align:center;margin-top:12px">Pro opens very soon. Check back shortly ❤️</p>`}
+ html+=restore+`<button class="btn" id="pClose" style="width:100%;margin-top:14px">Close</button>`;box.innerHTML=html;
+ $("pClose").onclick=close;
+ if($("pCopy"))$("pCopy").onclick=()=>copy(ME.code);
+ if($("pMore"))$("pMore").onclick=()=>{$("pBuy").hidden=false;$("pMore").remove()};
+ box.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{plan=b.dataset.p;box.querySelectorAll("[data-p]").forEach(x=>x.classList.toggle("on",x===b))});
+ if($("pPay"))$("pPay").onclick=async()=>{const b=$("pPay"),email=$("pEmail").value.trim();if(email)ls.set("email",email);b.disabled=true;b.textContent="Opening Paystack…";
+  const j=await api("/pay/init",{body:{uid,plan,email,back:location.origin+location.pathname}});
+  if(j.url){ls.set("payref",j.ref);location.href=j.url;return}b.disabled=false;b.textContent="Pay with Paystack";toast(j.error)};
+ $("rcGo").onclick=async()=>{const c=$("rcCode").value.trim();if(!c)return toast("Type your code");const j=await api("/pro/restore",{body:{uid,code:c}});
+  if(j.ok){ME=j.me;ls.set("me",ME);close();toast(proNow()?"👑 Pro is on for this phone":"Code saved, but its Pro time has ended")}else toast(j.error)}}
+async function payReturn(){const q=new URLSearchParams(location.search),ref=q.get("reference")||q.get("trxref");if(!ref)return;
+ history.replaceState(history.state,"",location.pathname);toast("Confirming your payment…");
+ for(let i=0;i<4;i++){const j=await api("/pay/verify?ref="+encodeURIComponent(ref));
+  if(j.paid){ME=j.me;ls.set("me",ME);ls.set("payref","");const tt=document.querySelector(".toast");if(tt)tt.hidden=true;const {box,close}=openSheet(`<div class="gate" style="padding:8px"><div class="big">👑</div><h2>Welcome to Pro!</h2><p>Pro is on until <b>${fdate(ME.until)}</b>.</p><p class="note">Your Pro code. Keep it private. Use it to get Pro on a new phone:</p><div class="code">${esc(ME.code)}</div><button class="btn" id="wCopy" style="width:100%">Copy code</button><button class="btn pri" id="wOk" style="width:100%;margin-top:10px">Lovely ❤️</button></div>`);
+   $("wCopy").onclick=()=>copy(ME.code);$("wOk").onclick=close;return}
+  if(j.error&&j._s===404)break;await new Promise(r=>setTimeout(r,2500))}
+ toast("Payment not confirmed yet. If you paid, reopen the app in a minute.")}
 // ---------- SAVED ----------
 function savedView(){const S=saved();
  V.innerHTML=`<h1>Saved</h1><p class="sub">Your favourite notes, ideas and letters, kept on this phone.</p>${S.length?S.filter(s=>!s.room||unlocked).map(s=>item(s.t,s.kind)).join(""):'<div class="empty">Nothing saved yet. Tap ♡ Save on anything you love.</div>'}
@@ -287,9 +351,9 @@ function lock(){unlocked=false;if(tab==="room"){stack=[];go(room)}}
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&unlocked)lock()});
 const touch=()=>{clearTimeout(lockT);if(unlocked)lockT=setTimeout(lock,5*60e3)};["click","scroll","keydown"].forEach(e=>addEventListener(e,touch,{passive:true}));
 function room(){if(!ls.get("gate",false))return gate();if(!ls.get("pin",""))return pinSet();if(!unlocked)return pinAsk();roomHome()}
-function gate(){V.innerHTML=`<div class="gate"><div class="big">🔒</div><h1>Room 18</h1><p>A private space for married adults: romance, closeness and intimacy, written tastefully.</p>
+function gate(){V.innerHTML=`<div class="gate"><div class="big">🔒</div><h1>Room 18</h1><p>A private space for adults: romance, closeness and intimacy, written tastefully.</p>
   <label class="check"><input type="checkbox" id="g1"> I am 18 years or older.</label>
-  <label class="check"><input type="checkbox" id="g2"> I am married, and I'm using this for my own marriage.</label>
+  <label class="check"><input type="checkbox" id="g2"> I understand Room 18 has romantic content for adults.</label>
   <button class="btn pri" id="gGo" style="width:100%;margin-top:8px">Continue</button><p style="font-size:12px;margin-top:14px">Next, you'll set a private 4-digit PIN so only you can open Room 18 on this phone.</p></div>`;
  $("gGo").onclick=()=>{if(!$("g1").checked||!$("g2").checked)return toast("Please confirm both to continue");ls.set("gate",true);pinSet()}}
 function pinPad(title,sub,done){let v="";V.innerHTML=`<div class="gate"><div class="big">🔐</div><h1>${title}</h1><p>${sub}</p><div class="dots" id="dots">${"<i></i>".repeat(4)}</div>
@@ -309,16 +373,27 @@ function roomHome(){if(!unlocked)return room();
   <button class="tile" data-go="stories"><i>📖</i><b>Stories</b><small>Short romantic stories</small></button>
   <button class="tile" data-go="learn"><i>💡</i><b>Learn</b><small>Honest advice on intimacy</small></button>
   <button class="tile wide" data-go="deep"><i>💞</i><b>Deeper talk</b><small>Intimate questions to ask each other</small></button>
+  ${proNow()?"":'<button class="tile wide" data-go="pro" style="background:linear-gradient(120deg,#5a3d12,#3a1529)"><i>👑</i><b>ROOM 18 Pro</b><small>Pro stories and more AI letters</small></button>'}
  </div><p class="foot">Keep it between you two. ❤️</p>`;
  $("lockNow").onclick=()=>{unlocked=false;toast("Locked 🔒");room()};
- V.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go({tease,tonight,stories,learn,deep}[b.dataset.go]))}
+ V.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>b.dataset.go==="pro"?proSheet():go({tease,tonight,stories,learn,deep}[b.dataset.go]))}
 const guard=f=>a=>{if(!unlocked)return room();f(a)};
 const tease=guard(()=>{V.innerHTML=`${backBtn()}<h1>Tease</h1><p class="sub">Send one and watch them smile.</p>${C.tease.map(t=>ritem(t,"Tease")).join("")}`;wireBack();wireRoom(V)});
 const tonight=guard(()=>{V.innerHTML=`${backBtn()}<h1>Tonight</h1><p class="sub">Simple ideas to make the evening about the two of you.</p>${C.tonight.map(([h,t])=>ritem(t,"Tonight",h)).join("")}`;wireBack();wireRoom(V)});
-const stories=guard(()=>{V.innerHTML=`${backBtn()}<h1>Stories</h1><p class="sub">Short romantic stories about married love.</p>${C.stories.map(([h,t],i)=>`<button class="tile wide" data-s="${i}" style="margin-bottom:12px;width:100%"><i>📖</i><b>${esc(h)}</b><small>${esc(t.slice(0,90))}…</small></button>`).join("")}`;
- wireBack();V.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>go(story,+b.dataset.s))});
+const stories=guard(()=>{const draw=()=>{if(!$("stList"))return;const L=ls.get("stories",[]);
+  $("stList").innerHTML=L.map(x=>`<button class="tile wide" data-sv="${x.id}" style="margin-bottom:12px;width:100%"><i>${x.pro?"👑":"📖"}</i><b>${esc(x.title)}${x.pro?'<span class="tag">Pro</span>':'<span class="tag g">New</span>'}</b><small>${esc(x.teaser)}…</small></button>`).join("")+
+  C.stories.map(([h,t],i)=>`<button class="tile wide" data-s="${i}" style="margin-bottom:12px;width:100%"><i>📖</i><b>${esc(h)}</b><small>${esc(t.slice(0,90))}…</small></button>`).join("");
+  $("stList").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>go(story,+b.dataset.s));$("stList").querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>go(storyS,+b.dataset.sv))};
+ V.innerHTML=`${backBtn()}<h1>Stories</h1><p class="sub">Short romantic stories.</p><div id="stList"></div>`;wireBack();draw();
+ api("/stories").then(j=>{if(j.stories){ls.set("stories",j.stories);draw()}})});
 const story=guard(i=>{const[h,t]=C.stories[i];V.innerHTML=`${backBtn()}<h1>${esc(h)}</h1><p class="sub">${Math.max(1,Math.round(t.split(/\s+/).length/200))} min read</p><div class="reader">${esc(t)}</div><div class="item" data-room="1" data-t="${esc(h+"\n\n"+t)}" style="margin-top:20px">${acts(h+"\n\n"+t,"Story",false)}</div>`;wireBack();wireRoom(V)});
-const learn=guard(()=>{V.innerHTML=`${backBtn()}<h1>Learn</h1><p class="sub">Honest, practical advice for a closer marriage.</p>${C.learn.map(([h,t])=>ritem(t,"Learn",h)).join("")}`;wireBack();wireRoom(V)});
+const storyS=guard(async id=>{const x=ls.get("stories",[]).find(s=>s.id===id)||{title:"Story",teaser:"",mins:1};
+ V.innerHTML=`${backBtn()}<h1>${esc(x.title)}</h1><p class="sub">${x.mins} min read${x.pro?' · <span class="tag">Pro</span>':""}</p><div id="sBody"><p class="note">Opening…</p></div>`;wireBack();
+ const j=await api("/story/"+id+"?uid="+uid);const e=$("sBody");if(!e||!unlocked)return;
+ if(j.body){const t=j.title+"\n\n"+j.body;e.innerHTML=`<div class="reader">${esc(j.body)}</div><div class="item" data-room="1" data-t="${esc(t)}" style="margin-top:20px">${acts(t,"Story",false)}</div>`;wireRoom(V);return}
+ if(j.pro){e.innerHTML=`<div class="reader" style="opacity:.75">${esc(x.teaser)}…</div><div class="item" style="text-align:center;margin-top:18px"><h3>👑 This is a Pro story</h3><p class="note">Become Pro to read it, and every new story we add.</p><button class="btn gold" id="sPro" style="width:100%">See Pro</button></div>`;$("sPro").onclick=()=>proSheet("story");return}
+ e.innerHTML=`<p class="note">${esc(j.error||"Could not open this story.")}</p>`});
+const learn=guard(()=>{V.innerHTML=`${backBtn()}<h1>Learn</h1><p class="sub">Honest, practical advice for a closer relationship.</p>${C.learn.map(([h,t])=>ritem(t,"Learn",h)).join("")}`;wireBack();wireRoom(V)});
 const deep=guard(i=>{i=i||0;const n=C.deep.length,q=C.deep[(i%n+n)%n];
  V.innerHTML=`${backBtn()}<h1>Deeper talk</h1><p class="sub">Ask gently. Listen fully. Card ${(i%n+n)%n+1} of ${n}.</p><div class="flip" style="background:linear-gradient(160deg,#7a1240,#2c1422)">${esc(q)}</div>
   <div class="row"><button class="btn" id="dPrev">‹ Back</button><button class="btn pri" id="dNext">Next ›</button></div>`;wireBack();$("dNext").onclick=()=>deep(i+1);$("dPrev").onclick=()=>deep(i-1)});
@@ -326,17 +401,56 @@ const deep=guard(i=>{i=i||0;const n=C.deep.length,q=C.deep[(i%n+n)%n];
 function discreetUI(){const on=ls.get("discreet",false);$("roomLabel").textContent=on?"Private":"Room 18";document.title=on?"My Notes":"ROOM 18 by IniArt™"}
 $("setBtn").onclick=()=>{const s=document.createElement("div");s.className="sheet";history.pushState({s:1},"");
  s.innerHTML=`<div class="box"><h2 style="margin-top:0">Settings</h2>
+  <div class="srow"><div><b>👑 ROOM 18 Pro</b><br><small style="color:var(--sub)">${proNow()?"On until "+fdate(ME.until):"Pro stories and more AI letters"}</small></div><button class="act" id="sPro">${proNow()?"View":"See Pro"}</button></div>
   <div class="srow"><div><b>Discreet mode</b><br><small style="color:var(--sub)">Shows "Private" instead of "Room 18", and a plain browser tab title</small></div><button class="switch ${ls.get("discreet",false)?"on":""}" id="sDis"></button></div>
   <div class="srow"><div><b>Change Room 18 PIN</b></div><button class="act" id="sPin">Change</button></div>
   <div class="srow"><div><b>Lock Room 18 now</b></div><button class="act" id="sLock">Lock</button></div>
-  <div class="srow"><div><b>About</b><br><small style="color:var(--sub)">ROOM 18 is for married adults. Everything you save stays on this phone only.</small></div></div>
+  <div class="srow"><div><b>About</b><br><small style="color:var(--sub)">ROOM 18 is for adults (18+). Everything you save stays on this phone only.</small></div></div>
   <button class="btn" id="sClose" style="width:100%;margin-top:16px">Close</button></div>`;
  document.body.appendChild(s);const close=()=>history.back();s.onclick=e=>{if(e.target===s)close()};$("sClose").onclick=close;
+ $("sPro").onclick=()=>{close();setTimeout(()=>proSheet(),60)};
  $("sDis").onclick=e=>{ls.set("discreet",!ls.get("discreet",false));e.target.classList.toggle("on");discreetUI()};
  $("sLock").onclick=()=>{unlocked=false;close();toast("Locked 🔒");if(tab==="room")setTimeout(()=>room(),50)};
  $("sPin").onclick=()=>{close();setTimeout(()=>{tab="room";document.querySelectorAll("nav [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab==="room"));
   if(!ls.get("gate",false)||!ls.get("pin",""))return room();unlocked=false;pinPad("Current PIN","Enter your current PIN first.",async v=>{if(await sha(v)!==ls.get("pin",""))return toast("Wrong PIN"),false;pinSet()})},60)}};
-discreetUI();history.replaceState({d:0},"");setTab("lounge");
+// ---------- 🛠 ADMIN (tap the ROOM 18 logo 5 times) ----------
+let adminPin="",taps=0,tapT;
+document.querySelector(".logo").onclick=()=>{taps++;clearTimeout(tapT);tapT=setTimeout(()=>taps=0,1500);if(taps<5)return;taps=0;
+ if(adminPin)return go(admin);const {box,close}=openSheet(`<h2 style="margin-top:0">Admin</h2><label>Admin PIN</label><input id="aPin" type="password" inputmode="numeric" autocomplete="current-password"><button class="btn pri" id="aGo" style="width:100%;margin-top:12px">Open admin</button>`);
+ $("aPin").focus();const goIn=async()=>{const pin=$("aPin").value.trim();if(!pin)return;const j=await api("/admin/check",{pin,body:{}});if(j.ok){adminPin=pin;close();setTimeout(()=>go(admin),60)}else toast(j.error)};
+ $("aGo").onclick=goIn;$("aPin").onkeydown=e=>{if(e.key==="Enter")goIn()}};
+const A=(p,body)=>api(p,{pin:adminPin,body});
+async function admin(sec){sec=sec||"stories";
+ V.innerHTML=`${backBtn()}<h1>Admin</h1><p class="sub">Only you can see this.</p><div class="chips">${[["stories","📖 Stories"],["pro","👑 Pro & prices"],["stats","📊 Stats"]].map(([k,t])=>`<button class="chip ${k===sec?"on":""}" data-a="${k}">${t}</button>`).join("")}</div><div id="aBody"><p class="note">Loading…</p></div>`;
+ wireBack();V.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>admin(b.dataset.a));const B=$("aBody");
+ if(sec==="stories"){const j=await A("/admin/stories");if(j.error)return B.innerHTML=`<p class="note">${esc(j.error)}</p>`;
+  B.innerHTML=`<button class="btn pri" id="aNew" style="width:100%;margin-bottom:14px">＋ Add a story</button>`+(j.stories.length?j.stories.map(x=>`<button class="arow" data-e="${x.id}"><div><b>${esc(x.title)}</b>${x.pro?'<span class="tag">Pro</span>':'<span class="tag g">Free</span>'}${x.live?"":'<span class="tag g">Hidden</span>'}<br><small>${x.body.split(/\s+/).length} words · ${fdate(x.updated)}</small></div><span>✏️</span></button>`).join(""):'<div class="empty">No stories yet. Your stories appear in Room 18 › Stories.</div>');
+  $("aNew").onclick=()=>go(storyEdit,null);B.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>go(storyEdit,j.stories.find(x=>x.id===+b.dataset.e)))}
+ if(sec==="pro"){const j=await A("/admin/settings");if(j.error)return B.innerHTML=`<p class="note">${esc(j.error)}</p>`;const S=j.settings;
+  const f=(k,l,h)=>`<label>${l}</label><input id="as_${k}" inputmode="numeric" value="${esc(S[k])}">${h?`<p class="note" style="margin:4px 0 0">${h}</p>`:""}`;
+  B.innerHTML=`<div class="item"><b>Status</b><p class="note" style="margin:6px 0 0">Paystack key: ${j.pay?"✅ saved":"❌ not saved yet"}<br>Selling Pro: ${j.sell?"✅ ON":"⏸ OFF (turns on by itself with your LIVE key)"}<br>AI letters: ${j.ai?"✅ on":"❌ off"}</p></div>
+   <div class="item"><b>Prices (₦)</b>${f("month_price","Monthly price")}${f("month_days","Monthly plan: days")}${f("year_price","Yearly price")}${f("year_days","Yearly plan: days")}
+   ${f("free_letters","Free AI letters per day")}${f("pro_letters","Pro AI letters per day")}<button class="btn pri" id="asSave" style="width:100%;margin-top:14px">Save</button></div>
+   <div class="item"><b>🎁 Gift Pro</b><p class="note">Make a code for someone (a giveaway, a friend, a tester). They type it in Settings › ROOM 18 Pro.</p><label>Days</label><input id="agDays" inputmode="numeric" value="30"><button class="btn gold" id="agGo" style="width:100%;margin-top:12px">Make gift code</button><div id="agOut"></div></div>`;
+  $("asSave").onclick=async()=>{const b={};Object.keys(S).forEach(k=>{const e=$("as_"+k);if(e)b[k]=e.value.replace(/\D/g,"")});const r=await A("/admin/settings",b);toast(r.error||"Saved ✓")};
+  $("agGo").onclick=async()=>{const r=await A("/admin/gift",{days:+$("agDays").value||30});if(r.error)return toast(r.error);const t=`🎁 A gift for you: ${r.days} days of ROOM 18 Pro.\nOpen ROOM 18 › Settings › ROOM 18 Pro › "Have a Pro code?" and type:\n${r.code}`;
+   $("agOut").innerHTML=`<div class="code">${esc(r.code)}</div><div class="item" data-t="${esc(t)}" style="padding:0;border:0;background:none">${acts(t,"Gift code")}</div>`;wireActs($("agOut"))}}
+ if(sec==="stats"){const j=await A("/admin/stats");if(j.error)return B.innerHTML=`<p class="note">${esc(j.error)}</p>`;
+  const t=(n,l)=>`<div class="stat"><b>${n}</b><small>${l}</small></div>`;
+  B.innerHTML=`<div class="stats">${t(j.usersToday,"People today")}${t(j.users7,"People, last 7 days")}${t(j.usersAll,"People, all time")}${t(j.proActive,"Pro members now")}${t(j.sales30,"Sales, last 30 days")}${t(naira(j.revenue30),"Income, last 30 days")}${t(naira(j.revenueAll),"Income, all time")}${t(j.lettersToday,"AI letters today")}${t(j.stories,"Your live stories")}</div><p class="note" style="margin-top:12px">Paystack takes its fee from each payment. See exact payouts in your Paystack dashboard.</p>`}}
+function storyEdit(x){x=x||{title:"",body:"",pro:1,live:1};
+ V.innerHTML=`${backBtn()}<h1>${x.id?"Edit story":"New story"}</h1><p class="sub">It appears in Room 18 › Stories. Keep it tasteful: romance and tension, then fade to black.</p>
+  <label>Title</label><input id="eT" value="${esc(x.title)}" placeholder="e.g. The Rainy Saturday">
+  <label>Story <span id="eW" style="font-weight:400"></span></label><textarea id="eB" class="big" placeholder="Write or paste the story here. Leave an empty line between paragraphs.">${esc(x.body)}</textarea>
+  <div class="srow"><div><b>👑 Pro only</b><br><small style="color:var(--sub)">Off = free for everyone</small></div><button class="switch ${x.pro?"on":""}" id="eP"></button></div>
+  <div class="srow"><div><b>Show in the app</b><br><small style="color:var(--sub)">Off = hidden draft</small></div><button class="switch ${x.live?"on":""}" id="eL"></button></div>
+  <button class="btn pri" id="eS" style="width:100%;margin-top:16px">Save story</button>${x.id?'<button class="btn" id="eD" style="width:100%;margin-top:10px;color:#ff8fab">Delete story</button>':""}`;
+ wireBack();const wc=()=>{const n=$("eB").value.trim().split(/\s+/).filter(Boolean).length;$("eW").textContent=`· ${n} words · about ${Math.max(1,Math.round(n/200))} min read`};wc();$("eB").oninput=wc;
+ ["eP","eL"].forEach(i=>$(i).onclick=e=>e.target.classList.toggle("on"));
+ $("eS").onclick=async()=>{const b=$("eS");b.disabled=true;const r=await A("/admin/story",{id:x.id,title:$("eT").value,body:$("eB").value,pro:$("eP").classList.contains("on"),live:$("eL").classList.contains("on")});b.disabled=false;
+  if(r.error)return toast(r.error);toast("Story saved ✓");history.back()};
+ if($("eD"))$("eD").onclick=async()=>{if(!confirm("Delete this story for good?"))return;const r=await A("/admin/story",{action:"delete",id:x.id});if(r.error)return toast(r.error);toast("Deleted");history.back()}}
+discreetUI();history.replaceState({d:0},"");setTab("lounge");refreshMe();payReturn();
 })();
 </script>
 </body>
