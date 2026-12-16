@@ -1,0 +1,7 @@
+# ROOM 18 website (the app itself), served by Cloudflare on its own address.
+name = "room18"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./"
+not_found_handling = "single-page-application"
