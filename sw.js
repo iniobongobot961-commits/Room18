@@ -1,4 +1,5 @@
-// ROOM 18 service worker: makes the app installable and opens offline.
+// ROOM 18 service worker: makes the app installable, opens offline, and receives alerts (OneSignal).
+try { importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js"); } catch (e) { /* offline or blocked: the app still works */ }
 self.addEventListener("install", e => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", e => {
