@@ -467,18 +467,23 @@ async function slideCanvases(title,S){try{await Promise.all(['500 40px "Playfair
   c.textAlign="center";c.fillStyle="#e5c07b";c.font='700 40px "Playfair Display",serif';try{c.letterSpacing="8px"}catch(e){}c.fillText("ROOM 18",CW/2+4,CH-104);try{c.letterSpacing="0px"}catch(e){}c.fillStyle="#c9a3b4";c.font='500 22px Poppins,sans-serif';c.fillText("by IniArt™ · love & romance",CW/2,CH-54);
   out.push(cv)}return out}
 async function shareSlides(title,S){const {box}=openSheet('<p class="note" style="text-align:center">Making your slides…</p>');const cvs=await slideCanvases(title,S);let fs=null;
- box.innerHTML=`<h2 style="margin-top:0">💌 ${cvs.length} slides</h2><div class="cards">${cvs.map(c=>`<img src="${c.toDataURL("image/jpeg",.8)}" alt="">`).join("")}</div><button class="btn gold" id="cdShare" style="width:100%;margin-top:12px">Share slides</button><button class="btn" id="cdSave" style="width:100%;margin-top:10px">Save to phone</button>`;
- const files=async()=>fs||(fs=await Promise.all(cvs.map((c,i)=>new Promise(r=>c.toBlob(b=>r(new File([b],`room18-${title.toLowerCase().replace(/\W+/g,"-").slice(0,30)}-${i+1}.jpg`,{type:"image/jpeg"})),"image/jpeg",.9)))));
+ box.innerHTML=`<h2 style="margin-top:0">💌 ${cvs.length} slides</h2><div class="cards">${cvs.map(c=>`<img src="${c.toDataURL("image/jpeg",.8)}" alt="">`).join("")}</div><button class="btn gold" id="cdShare" style="width:100%;margin-top:12px" disabled>Preparing…</button><button class="btn" id="cdSave" style="width:100%;margin-top:10px">Save to phone</button>`;
+ Promise.all(cvs.map((c,i)=>new Promise(r=>c.toBlob(b=>r(new File([b],`room18-${title.toLowerCase().replace(/\W+/g,"-").slice(0,30)}-${i+1}.jpg`,{type:"image/jpeg"})),"image/jpeg",.88)))).then(f=>{fs=f;const b=$("cdShare");if(b){b.disabled=false;b.textContent="Share slides"}});
  const save=fs=>{fs.forEach((f,i)=>setTimeout(()=>{const u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)},i*500));toast(`Saved ${fs.length} slides`)};
- $("cdShare").onclick=async()=>{const f=await files();if(navigator.canShare&&navigator.canShare({files:f})){try{await navigator.share({files:f})}catch(e){}}else{save(f);toast("Saved. Share them from your gallery.")}};$("cdSave").onclick=async()=>save(await files())}
+ $("cdShare").onclick=()=>shareNow(fs,save);$("cdSave").onclick=()=>{if(!fs)return toast("Still preparing… one moment");save(fs)}}
+// share straight away (the phone only allows sharing right after a tap); if it refuses, save instead
+function shareNow(fs,save){if(!fs)return toast("Still preparing… one moment");
+ if(navigator.canShare&&navigator.canShare({files:fs})){navigator.share({files:fs}).catch(e=>{if(e&&e.name==="AbortError")return;save(fs);toast("Your phone wouldn't share that many at once, so they're saved to your gallery. Share from there.",)})}
+ else{save(fs);toast("Saved to your gallery. Share them from there.")}}
 async function shareCard(it,kind){let t=it.dataset.t||"",h=it.querySelector("h3"),title="";if(h){title=h.textContent;t=t.slice(title.length).trim()}else if(kind==="Story"||kind==="Love letter"&&false){const i=t.indexOf("\n\n");if(i>0&&i<90){title=t.slice(0,i);t=t.slice(i+2)}}
  const {box,close}=openSheet('<p class="note" style="text-align:center">Making your card…</p>');const cvs=await cardCanvases(t,kind,title);
  box.innerHTML=`<h2 style="margin-top:0">💌 Your card${cvs.length>1?`s (${cvs.length})`:""}</h2><div class="cards">${cvs.map(c=>`<img src="${c.toDataURL("image/jpeg",.85)}" alt="ROOM 18 card">`).join("")}</div>
-  <button class="btn gold" id="cdShare" style="width:100%;margin-top:12px">Share picture${cvs.length>1?"s":""}</button><div class="row"><button class="btn" id="cdSave">Save to phone</button><button class="btn" id="cdText">Send as text</button></div>`;
- const files=async()=>Promise.all(cvs.map((c,i)=>new Promise(r=>c.toBlob(b=>r(new File([b],`room18-${(kind||"card").toLowerCase().replace(/\W+/g,"-")}${cvs.length>1?"-"+(i+1):""}.png`,{type:"image/png"})),"image/png"))));
+  <button class="btn gold" id="cdShare" style="width:100%;margin-top:12px" disabled>Preparing…</button><div class="row"><button class="btn" id="cdSave">Save to phone</button><button class="btn" id="cdText">Send as text</button></div>`;
+ let FS=null;const label=`Share picture${cvs.length>1?"s":""}`;Promise.all(cvs.map((c,i)=>new Promise(r=>c.toBlob(b=>r(new File([b],`room18-${(kind||"card").toLowerCase().replace(/\W+/g,"-")}${cvs.length>1?"-"+(i+1):""}.jpg`,{type:"image/jpeg"})),"image/jpeg",.88)))).then(f=>{FS=f;const b=$("cdShare");if(b){b.disabled=false;b.textContent=label}});
+ const files=async()=>FS;
  const save=fs=>{fs.forEach((f,i)=>setTimeout(()=>{const u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)},i*500));toast(fs.length>1?`Saved ${fs.length} pictures`:"Saved to your phone")};
- $("cdShare").onclick=async()=>{const fs=await files();if(navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs})}catch(e){}}else{save(fs);toast("Saved. Share it from your gallery.")}};
- $("cdSave").onclick=async()=>save(await files());$("cdText").onclick=()=>wa(it.dataset.t)}
+ $("cdShare").onclick=()=>shareNow(FS,save);
+ $("cdSave").onclick=()=>{if(!FS)return toast("Still preparing… one moment");save(FS)};$("cdText").onclick=()=>wa(it.dataset.t)}
 
 const item=(t,kind,title)=>`<div class="item" data-t="${esc(title?title+"\n\n"+t:t)}">${title?`<h3>${esc(title)}</h3>`:""}<p>${esc(t)}</p>${acts(title?title+"\n\n"+t:t,kind)}</div>`;
 // ---------- navigation (phone Back button works) ----------
