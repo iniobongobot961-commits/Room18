@@ -485,22 +485,48 @@ function rdSheet(){const {box,close}=openSheet("");const draw=()=>{box.innerHTML
 let AC=null,SND=null;
 function stopSound(){if(SND){try{SND.stop()}catch(e){}SND=null}const b=$("rdSnd");if(b)b.classList.remove("on")}
 function noiseBuf(brown){const n=AC.sampleRate*3,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);let last=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;if(brown){last=(last+.02*w)/1.02;d[i]=last*3.5}else d[i]=w}return b}
-function playSound(kind){stopSound();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return toast("Sound isn't supported on this phone")}if(AC.state==="suspended")AC.resume();
- const out=AC.createGain();out.gain.value=0;out.gain.linearRampToValueAtTime(1,AC.currentTime+2.5);out.connect(AC.destination);const nodes=[],timers=[];
+function playSound(kinds){kinds=[].concat(kinds);stopSound();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return toast("Sound isn't supported on this phone")}if(AC.state==="suspended")AC.resume();
+ const out=AC.createGain();out.gain.value=0;out.gain.linearRampToValueAtTime(1,AC.currentTime+2.5);out.connect(AC.destination);const nodes=[],timers=[],has=k=>kinds.includes(k);
  const src=(brown,f,type,q,vol)=>{const s=AC.createBufferSource();s.buffer=noiseBuf(brown);s.loop=true;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q||.7;const g=AC.createGain();g.gain.value=vol;s.connect(fl).connect(g).connect(out);s.start();nodes.push(s);return{fl,g}};
  const blip=(f,dur,vol,type="sine")=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(vol,AC.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+dur);o.connect(g).connect(out);o.start();o.stop(AC.currentTime+dur+.05)};
- if(kind==="rain"){src(false,1400,"bandpass",.6,.22);src(true,500,"lowpass",.7,.25);timers.push(setInterval(()=>{if(Math.random()<.5)blip(2500+Math.random()*2500,.04,.03,"triangle")},90))}
- if(kind==="fire"){src(true,350,"lowpass",.7,.45);timers.push(setInterval(()=>{if(Math.random()<.35){const s=AC.createBufferSource();s.buffer=noiseBuf(false);const f=AC.createBiquadFilter();f.type="highpass";f.frequency.value=1800;const g=AC.createGain();g.gain.setValueAtTime(.18*Math.random(),AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.06);s.connect(f).connect(g).connect(out);s.start();s.stop(AC.currentTime+.08)}},70))}
- if(kind==="night"){src(true,400,"lowpass",.7,.12);timers.push(setInterval(()=>{const f=4200+Math.random()*600;for(let k=0;k<3;k++)setTimeout(()=>blip(f,.05,.025),k*70)},900+Math.random()*700))}
- if(kind==="wind"){const w=src(false,500,"bandpass",1.2,.3);const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=.07;lg.gain.value=320;l.connect(lg).connect(w.fl.frequency);l.start();nodes.push(l)}
- if(kind==="pad"){const CH=[[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7],[164.8,207.7,246.9]];let k=0;const chord=()=>{CH[k++%CH.length].forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(.05,AC.currentTime+2.5);g.gain.linearRampToValueAtTime(0,AC.currentTime+8.5);o.connect(g).connect(out);o.start();o.stop(AC.currentTime+9)})};chord();timers.push(setInterval(chord,7000))}
+ if(has("rain")){src(false,1400,"bandpass",.6,.22);src(true,500,"lowpass",.7,.25);timers.push(setInterval(()=>{if(Math.random()<.5)blip(2500+Math.random()*2500,.04,.03,"triangle")},90))}
+ if(has("fire")){src(true,350,"lowpass",.7,.45);const cb=AC.createBuffer(1,Math.floor(AC.sampleRate*.08),AC.sampleRate),cd=cb.getChannelData(0);for(let i=0;i<cd.length;i++)cd[i]=(Math.random()*2-1)*Math.pow(1-i/cd.length,4);
+  const hp=AC.createBiquadFilter();hp.type="highpass";hp.frequency.value=1800;hp.connect(out);
+  timers.push(setInterval(()=>{if(Math.random()<.35){const t=AC.currentTime+.02,s=AC.createBufferSource(),g=AC.createGain();s.buffer=cb;g.gain.value=.04+.12*Math.random();s.connect(g).connect(hp);s.start(t)}},70))}
+ if(has("night")){src(true,400,"lowpass",.7,.12);timers.push(setInterval(()=>{const f=4200+Math.random()*600;for(let k=0;k<3;k++)setTimeout(()=>blip(f,.05,.025),k*70)},900+Math.random()*700))}
+ if(has("wind")){const w=src(false,500,"bandpass",1.2,.3);const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=.07;lg.gain.value=320;l.connect(lg).connect(w.fl.frequency);l.start();nodes.push(l)}
+ if(has("pad")){const CH=[[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7],[164.8,207.7,246.9]];let k=0;const chord=()=>{CH[k++%CH.length].forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(.05,AC.currentTime+2.5);g.gain.linearRampToValueAtTime(0,AC.currentTime+8.5);o.connect(g).connect(out);o.start();o.stop(AC.currentTime+9)})};chord();timers.push(setInterval(chord,7000))}
+ if(has("piano")){pianoPlay(out,timers,kinds.length>1?.75:1)}
  SND={stop(){timers.forEach(clearInterval);out.gain.cancelScheduledValues(AC.currentTime);out.gain.setValueAtTime(out.gain.value,AC.currentTime);out.gain.linearRampToValueAtTime(0,AC.currentTime+.8);setTimeout(()=>{nodes.forEach(n=>{try{n.stop()}catch(e){}});out.disconnect()},900)}};
  const b=$("rdSnd");if(b)b.classList.add("on")}
 const tileBg=k=>{const P=MOODS[moodOf(k)].pal;return k==="letter"?`background:linear-gradient(135deg,${P.g[0]},${P.g[2]});color:${P.ink}`:`background:linear-gradient(135deg,${P.g[0]},${P.g[2]})`};
+// 🎹 soft piano: warm chords, a slow arpeggio and a gentle melody, with a soft room echo. It never repeats exactly.
+function pianoPlay(out,timers,level){
+ const bus=AC.createGain();bus.gain.value=1.5*level;const dry=AC.createGain();dry.gain.value=.75;const wet=AC.createGain();wet.gain.value=.45;
+ const rev=AC.createConvolver(),n=AC.sampleRate*3,ir=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}rev.buffer=ir;
+ bus.connect(dry).connect(out);bus.connect(rev).connect(wet).connect(out);
+ const hz=m=>440*Math.pow(2,(m-69)/12);
+ const note=(m,t,vel,len=3.2)=>{const f=hz(m),g=AC.createGain(),lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.setValueAtTime(Math.min(7000,f*9),t);lp.frequency.exponentialRampToValueAtTime(Math.max(300,f*2),t+1.4);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vel,t+.006);g.gain.exponentialRampToValueAtTime(vel*.35,t+.35);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+  [[1,.62,"triangle"],[2,.22,"sine"],[3,.08,"sine"],[4.01,.04,"sine"]].forEach(([h,a,tp])=>{const o=AC.createOscillator(),hg=AC.createGain();o.type=tp;o.frequency.value=f*h;hg.gain.value=a;o.connect(hg).connect(lp);o.start(t);o.stop(t+len+.1)});
+  lp.connect(g).connect(bus)};
+ // Cmaj7 – Am7 – Fmaj7 – G6 (soft and romantic), notes as MIDI numbers
+ const CH=[{b:48,n:[60,64,67,71]},{b:45,n:[57,60,64,67]},{b:41,n:[57,60,64,65]},{b:43,n:[59,62,67,64]}],SCALE=[72,74,76,79,81,84],beat=60/64;
+ let t0=AC.currentTime+.3,bar=0;
+ const schedule=()=>{while(t0<AC.currentTime+2.5){const c=CH[bar%CH.length];
+   note(c.b,t0,.32,5);note(c.b+7,t0+beat*2,.16,4);
+   const pat=[0,1,2,3,2,1,2,3];pat.forEach((k,i)=>{if(Math.random()<.88)note(c.n[k],t0+i*beat/2+Math.random()*.02,.085+Math.random()*.04,2.4)});
+   if(Math.random()<.7){const m=SCALE[Math.floor(Math.random()*SCALE.length)];note(m,t0+beat*(Math.random()<.5?1:2.5),.11,3.5);if(Math.random()<.5)note(SCALE[Math.floor(Math.random()*SCALE.length)],t0+beat*3,.09,3)}
+   t0+=beat*4;bar++}};
+ schedule();timers.push(setInterval(schedule,500))}
+const SND_NAME={fire:"🔥 Fireplace",night:"🌙 Night crickets",wind:"🌬️ Wind",pad:"✨ Soft chords",rain:"🌧️ Rain"};
+function soundSheet(mood){const ms=MOODS[mood].snd,last=ls.get("snd","both");const {box,close}=openSheet(`<h2 style="margin-top:0">🎧 Sound</h2><p class="note">Soft background sound while you read. Best with earphones.</p>
+  ${[["mood",SND_NAME[ms]+" (this story's sound)"],["piano","🎹 Soft piano"],["both","🎹 Piano + "+SND_NAME[ms].replace(/^\S+\s/,"").toLowerCase()]].map(([k,t])=>`<button class="btn ${k===last?"gold":""}" data-k="${k}" style="width:100%;margin-top:10px">${t}</button>`).join("")}`);
+ box.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;ls.set("snd",k);close();playSound(k==="mood"?[ms]:k==="piano"?["piano"]:[ms,"piano"])})}
 // the chapter cover at the top of a story
 function storyCover(title,mins,mood,extra,img){const M=MOODS[mood];return `${backBtn()}<div class="cover"${img?` style="background-image:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.65)),url(${img})"`:""}><div class="cv-emo">${M.emoji}</div><h1 class="cv-t">${esc(title)}</h1><p class="cv-m">${mins} min read · ${M.name}${extra||""}</p></div>
  <div class="cv-tools"><button class="act" id="rdAa">Aa  Reading</button><button class="act" id="rdSnd">🎧 Sound</button></div>`}
-function wireCover(mood){$("rdAa").onclick=rdSheet;$("rdSnd").onclick=()=>SND?stopSound():playSound(MOODS[mood].snd)}
+function wireCover(mood){$("rdAa").onclick=rdSheet;$("rdSnd").onclick=()=>SND?stopSound():soundSheet(mood)}
 
 // ---------- 🔴 new / unread posts ----------
 let READ=new Set(ls.get("read",[]));
