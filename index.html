@@ -31,6 +31,12 @@ h1{font:700 26px/1.2 "Playfair Display",serif;margin:14px 0 4px}h2{font:700 21px
 .back{display:inline-flex;align-items:center;gap:6px;color:var(--gold);font-weight:600;padding:10px 0 0}
 .item{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px}
 .item p{margin:0 0 12px;white-space:pre-line}.item h3{margin:0 0 6px;font:700 17px "Playfair Display",serif;color:var(--gold)}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;margin:0 -2px}.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}.slide img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:linear-gradient(160deg,#5b1534,#2c1422)}
+.stxt{padding:16px 18px 22px;font:500 17px/1.7 "Playfair Display",serif;white-space:pre-line}.slide.end{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;min-height:300px}
+.snav{display:flex;align-items:center;justify-content:space-between;margin:12px 0}.snav b{color:var(--gold)}.snav button{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:20px}
+.sedit{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:12px}.sedit img,.sedit .ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:grid;place-items:center;background:#200d17;color:var(--sub);font-size:13px}
+.sticky{position:sticky;bottom:86px;z-index:3;box-shadow:0 8px 20px rgba(0,0,0,.45)}
 .cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.cards img{width:78%;flex:none;border-radius:14px;scroll-snap-align:center;box-shadow:0 10px 24px rgba(0,0,0,.4)}.cards img:only-child{width:100%}
 .acts{display:flex;gap:8px;flex-wrap:wrap}.act{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:#3a1a2b;border:1px solid var(--line);font-size:13px;font-weight:600}
 .act.on{background:var(--wine);border-color:var(--rose)}.act.wa{background:#1f7a46;border-color:#25d366}
@@ -591,7 +597,7 @@ const guard=f=>a=>{if(!unlocked)return room();f(a)};
 const tease=guard(()=>{V.innerHTML=`${backBtn()}<h1>Tease</h1><p class="sub">Send one and watch them smile.</p>${exH("tease","Tease",true)}${C.tease.map(t=>ritem(t,"Tease")).join("")}`;wireBack();wireRoom(V)});
 const tonight=guard(()=>{V.innerHTML=`${backBtn()}<h1>Tonight</h1><p class="sub">Simple ideas to make the evening about the two of you.</p>${exH("tonight","Tonight",true)}${C.tonight.map(([h,t])=>ritem(t,"Tonight",h)).join("")}`;wireBack();wireRoom(V)});
 const stories=guard(()=>{const draw=()=>{if(!$("stList"))return;const L=ls.get("stories",[]);
-  $("stList").innerHTML=L.map(x=>`<button class="tile wide" data-sv="${x.id}" style="margin-bottom:12px;width:100%"><i>${x.pro?"👑":"📖"}</i><b>${esc(x.title)}${x.pro?'<span class="tag">Pro</span>':'<span class="tag g">New</span>'}</b><small>${esc(x.teaser)}…</small></button>`).join("")+
+  $("stList").innerHTML=L.map(x=>`<button class="tile wide" data-sv="${x.id}" style="margin-bottom:12px;width:100%;${x.cover?`min-height:170px;background:linear-gradient(180deg,rgba(23,9,16,.15),rgba(23,9,16,.92)),url(${API}/img/${x.cover}) center/cover`:""}"><i>${x.pro?"👑":"📖"}</i><b>${esc(x.title)}${x.pro?'<span class="tag">Pro</span>':'<span class="tag g">New</span>'}${x.slides?'<span class="tag g">🖼 Illustrated</span>':""}</b><small>${esc(x.teaser)}…</small></button>`).join("")+
   C.stories.map(([h,t],i)=>`<button class="tile wide" data-s="${i}" style="margin-bottom:12px;width:100%"><i>📖</i><b>${esc(h)}</b><small>${esc(t.slice(0,90))}…</small></button>`).join("");
   $("stList").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>go(story,+b.dataset.s));$("stList").querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>go(storyS,+b.dataset.sv))};
  V.innerHTML=`${backBtn()}<h1>Stories</h1><p class="sub">Short romantic stories.</p><div id="stList"></div>`;wireBack();draw();
@@ -600,8 +606,14 @@ const story=guard(i=>{const[h,t]=C.stories[i];V.innerHTML=`${backBtn()}<h1>${esc
 const storyS=guard(async id=>{const x=ls.get("stories",[]).find(s=>s.id===id)||{title:"Story",teaser:"",mins:1};
  V.innerHTML=`${backBtn()}<h1>${esc(x.title)}</h1><p class="sub">${x.mins} min read${x.pro?' · <span class="tag">Pro</span>':""}</p><div id="sBody"><p class="note">Opening…</p></div>`;wireBack();
  const j=await api("/story/"+id+"?uid="+uid);const e=$("sBody");if(!e||!unlocked)return;
- if(j.body){const t=j.title+"\n\n"+j.body;e.innerHTML=`<div class="reader">${esc(j.body)}</div><div class="item" data-room="1" data-t="${esc(t)}" style="margin-top:20px">${acts(t,"Story",false)}</div>`;wireRoom(V);return}
- if(j.pro){e.innerHTML=`<div class="reader" style="opacity:.75">${esc(x.teaser)}…</div><div class="item" style="text-align:center;margin-top:18px"><h3>👑 This is a Pro story</h3><p class="note">Become Pro to read it, and every new story we add.</p><button class="btn gold" id="sPro" style="width:100%">See Pro</button></div>`;$("sPro").onclick=()=>proSheet("story");return}
+ if(j.body){const t=j.title+"\n\n"+j.body,act=`<div class="item" data-room="1" data-t="${esc(t)}" style="margin-top:20px">${acts(t,"Story",false)}</div>`;
+  const asText=()=>{e.innerHTML=`<div class="reader">${esc(j.body)}</div>${act}${j.slides&&j.slides.length?'<button class="btn" id="asSl" style="width:100%;margin-top:10px">🖼 Back to illustrated slides</button>':""}`;wireRoom(V);if($("asSl"))$("asSl").onclick=asSlides};
+  const asSlides=()=>{const S=j.slides,n=S.length;e.innerHTML=`<div class="slides" id="sl">${S.map(x=>`<div class="slide">${x.img?`<img src="${API}/img/${x.img}" alt="" loading="lazy">`:""}<div class="stxt">${esc(x.text)}</div></div>`).join("")}<div class="slide end"><div style="font-size:42px">❤️</div><h2>The end</h2><p class="note">Loved it? Save it or share it.</p></div></div>
+   <div class="snav"><button id="sPrev" aria-label="Previous">‹</button><b id="sCnt">1 / ${n+1}</b><button id="sNext" aria-label="Next">›</button></div>${act}<button class="btn" id="asTx" style="width:100%;margin-top:10px">📄 Read as plain text</button>`;
+   wireRoom(V);const sl=$("sl"),w=()=>sl.clientWidth+12,idx=()=>Math.round(sl.scrollLeft/w());
+   sl.onscroll=()=>{$("sCnt").textContent=`${idx()+1} / ${n+1}`};$("sPrev").onclick=()=>sl.scrollTo({left:(idx()-1)*w(),behavior:"smooth"});$("sNext").onclick=()=>sl.scrollTo({left:(idx()+1)*w(),behavior:"smooth"});$("asTx").onclick=asText};
+  (j.slides&&j.slides.length?asSlides:asText)();return}
+ if(j.pro){e.innerHTML=`${x.cover?`<img src="${API}/img/${x.cover}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:20px;margin-bottom:14px;filter:blur(1.5px) brightness(.8)">`:""}<div class="reader" style="opacity:.75">${esc(x.teaser)}…</div><div class="item" style="text-align:center;margin-top:18px"><h3>👑 This is a Pro story</h3><p class="note">Become Pro to read it, and every new story we add.</p><button class="btn gold" id="sPro" style="width:100%">See Pro</button></div>`;$("sPro").onclick=()=>proSheet("story");return}
  e.innerHTML=`<p class="note">${esc(j.error||"Could not open this story.")}</p>`});
 const learn=guard(()=>{V.innerHTML=`${backBtn()}<h1>Learn</h1><p class="sub">Honest, practical advice for a closer relationship.</p>${exH("learn","Learn",true)}${C.learn.map(([h,t])=>ritem(t,"Learn",h)).join("")}`;wireBack();wireRoom(V)});
 const deep=guard(i=>{i=i||0;const D=deck("deep"),n=D.length,q=D[(i%n+n)%n];
@@ -662,22 +674,50 @@ function itemEdit(x){x={pro:0,live:1,title:"",text:"",cat:"",...x};const sn=(ASE
   <label>Text</label><textarea id="iX" rows="6" placeholder="Write it here…">${esc(x.text)}</textarea>
   <div class="srow"><div><b>👑 Pro only</b><br><small style="color:var(--sub)">Off = free for everyone</small></div><button class="switch ${x.pro?"on":""}" id="iP"></button></div>
   <div class="srow"><div><b>Show in the app</b><br><small style="color:var(--sub)">Off = hidden draft</small></div><button class="switch ${x.live?"on":""}" id="iL"></button></div>
-  <button class="btn pri" id="iS" style="width:100%;margin-top:16px">Save</button>${x.id?'<button class="btn" id="iD" style="width:100%;margin-top:10px;color:#ff8fab">Delete</button>':""}`;
+  <button class="btn pri sticky" id="iS" style="width:100%;margin-top:16px">Save</button>${x.id?'<button class="btn" id="iD" style="width:100%;margin-top:10px;color:#ff8fab">Delete</button>':""}`;
  wireBack();["iP","iL"].forEach(i=>$(i).onclick=e=>e.target.classList.toggle("on"));
  $("iS").onclick=async()=>{const b=$("iS");b.disabled=true;const r=await A("/admin/item",{id:x.id,sec:x.sec,cat:$("iCat")?$("iCat").value.trim():"",title:$("iT")?$("iT").value:"",text:$("iX").value,pro:$("iP").classList.contains("on"),live:$("iL").classList.contains("on")});b.disabled=false;
   if(r.error)return toast(r.error);toast("Saved ✓");refreshItems();history.back()};
  if($("iD"))$("iD").onclick=async()=>{if(!confirm("Delete this for good?"))return;const r=await A("/admin/item",{action:"delete",id:x.id});if(r.error)return toast(r.error);toast("Deleted");refreshItems();history.back()}}
+// ✨ illustrated slides editor (admin)
+async function slidesEdit(x){let S=[];try{S=JSON.parse(x.slides||"[]")}catch(e){}let style=ls.get("artStyle","moody"),busy=false;
+ V.innerHTML=`${backBtn()}<h1>Illustrated slides</h1><p class="sub">${esc(x.title)}</p><div id="sBox"><p class="note">Loading…</p></div>`;wireBack();
+ if(!S.length){$("sBox").innerHTML='<p class="note">✨ Reading your story and planning the pictures… (about 10 seconds)</p>';const j=await A("/admin/story/plan",{id:x.id});if(j.error){$("sBox").innerHTML=`<p class="note">${esc(j.error)}</p>`;return}S=j.slides}
+ const draw=()=>{const B=$("sBox");if(!B)return;B.innerHTML=`<label>Picture style</label><div class="chips" id="aStyle">${[["moody","🍷 Moody painting"],["silhouette","🌆 Silhouettes"],["watercolor","🎨 Watercolour"]].map(([k,t])=>`<button class="chip ${k===style?"on":""}" data-st="${k}">${t}</button>`).join("")}</div>
+  <button class="btn gold" id="pAll" style="width:100%;margin-bottom:6px">🎨 Paint all missing pictures (${S.filter(s=>!s.img).length})</button><p class="note" id="pMsg" style="text-align:center;margin:0 0 12px">Each picture takes about 5–10 seconds.</p>
+  ${S.map((s,i)=>`<div class="sedit" data-i="${i}"><b style="color:var(--gold)">Slide ${i+1}</b>${s.img?`<img src="${API}/img/${s.img}" alt="" style="margin-top:8px">`:'<div class="ph" style="margin-top:8px">No picture yet</div>'}
+   <label>Picture description</label><textarea class="sp" rows="2">${esc(s.prompt||"")}</textarea><button class="btn sm sP" style="width:100%;margin-top:8px;padding:10px">${s.img?"🎨 Paint again":"🎨 Paint this picture"}</button>
+   <label>Words on this slide</label><textarea class="stx" rows="4">${esc(s.text||"")}</textarea>
+   <div class="row" style="margin-top:8px"><button class="btn sU">↑</button><button class="btn sDn">↓</button><button class="btn sX" style="color:#ff8fab">Remove</button></div></div>`).join("")}
+  <button class="btn" id="sAdd" style="width:100%">＋ Add a slide</button><button class="btn" id="sRe" style="width:100%;margin-top:10px">↻ Start over from the story text</button>
+  ${S.length?'<button class="btn" id="sOff" style="width:100%;margin-top:10px;color:#ff8fab">Remove all slides (plain text story)</button>':""}
+  <button class="btn pri sticky" id="sSave" style="width:100%;margin-top:16px">Save slides</button>`;
+  B.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{style=b.dataset.st;ls.set("artStyle",style);B.querySelectorAll("[data-st]").forEach(c=>c.classList.toggle("on",c===b))});
+  B.querySelectorAll(".sedit").forEach(el=>{const i=+el.dataset.i;el.querySelector(".sp").oninput=e=>S[i].prompt=e.target.value;el.querySelector(".stx").oninput=e=>S[i].text=e.target.value;
+   el.querySelector(".sP").onclick=()=>paint([i]);el.querySelector(".sX").onclick=()=>{S.splice(i,1);draw()};
+   el.querySelector(".sU").onclick=()=>{if(i>0){[S[i-1],S[i]]=[S[i],S[i-1]];draw()}};el.querySelector(".sDn").onclick=()=>{if(i<S.length-1){[S[i+1],S[i]]=[S[i],S[i+1]];draw()}}});
+  $("pAll").onclick=()=>paint(S.map((s,i)=>s.img?-1:i).filter(i=>i>=0));
+  $("sAdd").onclick=()=>{S.push({text:"",prompt:"",img:0});draw()};
+  $("sRe").onclick=async()=>{if(!confirm("Start over? Pictures you haven't saved will be lost."))return;$("sBox").innerHTML='<p class="note">✨ Planning again…</p>';const j=await A("/admin/story/plan",{id:x.id});if(j.error)return toast(j.error);S=j.slides;draw()};
+  if($("sOff"))$("sOff").onclick=async()=>{if(!confirm("Remove all slides? The story stays as plain text."))return;const r=await A("/admin/story/slides",{id:x.id,slides:[]});if(r.error)return toast(r.error);x.slides=null;toast("Slides removed");history.back()};
+  $("sSave").onclick=async()=>{const r=await A("/admin/story/slides",{id:x.id,slides:S});if(r.error)return toast(r.error);x.slides=JSON.stringify(S);toast(`Saved ✓ ${r.slides} slides`);history.back()}};
+ async function paint(list){if(busy)return toast("Still painting… wait a moment");if(!list.length)return toast("Every slide already has a picture");busy=true;let done=0;
+  for(const i of list){const m=$("pMsg");if(m)m.textContent=`🎨 Painting picture ${done+1} of ${list.length}… keep this screen open`;
+   const j=await A("/admin/story/paint",{id:x.id,prompt:S[i].prompt||S[i].text.slice(0,200),style});if(j.img)S[i].img=j.img;else{toast(j.error||"Couldn't paint");break}done++;draw();const m2=$("pMsg");if(m2)m2.textContent=`🎨 Painted ${done} of ${list.length}`}
+  busy=false;draw();if(done)toast(`Painted ${done} picture${done>1?"s":""} ✓ Remember to Save`)}
+ draw()}
 function storyEdit(x){x=x||{title:"",body:"",pro:1,live:1};
  V.innerHTML=`${backBtn()}<h1>${x.id?"Edit story":"New story"}</h1><p class="sub">It appears in Room 18 › Stories. Keep it tasteful: romance and tension, then fade to black.</p>
   <label>Title</label><input id="eT" value="${esc(x.title)}" placeholder="e.g. The Rainy Saturday">
   <label>Story <span id="eW" style="font-weight:400"></span></label><textarea id="eB" class="big" placeholder="Write or paste the story here. Leave an empty line between paragraphs.">${esc(x.body)}</textarea>
   <div class="srow"><div><b>👑 Pro only</b><br><small style="color:var(--sub)">Off = free for everyone</small></div><button class="switch ${x.pro?"on":""}" id="eP"></button></div>
   <div class="srow"><div><b>Show in the app</b><br><small style="color:var(--sub)">Off = hidden draft</small></div><button class="switch ${x.live?"on":""}" id="eL"></button></div>
-  <button class="btn pri" id="eS" style="width:100%;margin-top:16px">Save story</button>${x.id?'<button class="btn" id="eD" style="width:100%;margin-top:10px;color:#ff8fab">Delete story</button>':""}`;
+  <button class="btn pri sticky" id="eS" style="width:100%;margin-top:16px">Save story</button>${x.id?`<div class="item" style="margin-top:18px"><h3>🖼 Illustrated slides</h3><p class="note" style="margin:0 0 10px">${(()=>{let n=0;try{n=JSON.parse(x.slides||"[]").length}catch(e){}return n?`This story has ${n} illustrated slides. Readers swipe through them.`:"Turn this story into swipeable slides with an AI picture for each part."})()}</p><button class="btn gold" id="eSl" style="width:100%">✨ ${x.slides?"Edit illustrated slides":"Make illustrated slides"}</button></div><button class="btn" id="eD" style="width:100%;margin-top:10px;color:#ff8fab">Delete story</button>`:'<p class="note" style="margin-top:12px">Save the story first, then open it again to add illustrated slides.</p>'}`;
  wireBack();const wc=()=>{const n=$("eB").value.trim().split(/\s+/).filter(Boolean).length;$("eW").textContent=`· ${n} words · about ${Math.max(1,Math.round(n/200))} min read`};wc();$("eB").oninput=wc;
  ["eP","eL"].forEach(i=>$(i).onclick=e=>e.target.classList.toggle("on"));
  $("eS").onclick=async()=>{const b=$("eS");b.disabled=true;const r=await A("/admin/story",{id:x.id,title:$("eT").value,body:$("eB").value,pro:$("eP").classList.contains("on"),live:$("eL").classList.contains("on")});b.disabled=false;
   if(r.error)return toast(r.error);toast("Story saved ✓");history.back()};
+ if($("eSl"))$("eSl").onclick=()=>go(slidesEdit,x);
  if($("eD"))$("eD").onclick=async()=>{if(!confirm("Delete this story for good?"))return;const r=await A("/admin/story",{action:"delete",id:x.id});if(r.error)return toast(r.error);toast("Deleted");history.back()}}
 discreetUI();history.replaceState({d:0},"");setTab("lounge");refreshMe();payReturn();refreshItems();
 if("serviceWorker"in navigator&&location.protocol==="https:"&&!/claude|anthropic/.test(location.host))navigator.serviceWorker.register("sw.js").catch(()=>{});
