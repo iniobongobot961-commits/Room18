@@ -43,6 +43,8 @@ h1{font:700 26px/1.2 "Playfair Display",serif;margin:14px 0 4px}h2{font:700 21px
 .snav{display:flex;align-items:center;justify-content:space-between;margin:12px 0}.snav b{color:var(--gold)}.snav button{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:20px}
 .sedit{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:12px}.sedit img,.sedit .ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:grid;place-items:center;background:#200d17;color:var(--sub);font-size:13px}
 .sticky{position:sticky;bottom:86px;z-index:3;box-shadow:0 8px 20px rgba(0,0,0,.45)}
+.dot{position:relative}.dot::after{content:"";position:absolute;top:10px;right:10px;width:11px;height:11px;border-radius:50%;background:#f43f7a;box-shadow:0 0 0 3px rgba(244,63,122,.25)}nav button.dot::after{top:4px;right:calc(50% - 20px)}
+.item.unread{border-color:var(--gold);box-shadow:0 0 0 1px rgba(229,192,123,.35)}.item.unread::before{content:"NEW";display:inline-block;font:700 10px Poppins;letter-spacing:1px;background:#f43f7a;color:#fff;padding:2px 8px;border-radius:999px;margin-bottom:8px}
 .cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.cards img{width:78%;flex:none;border-radius:14px;scroll-snap-align:center;box-shadow:0 10px 24px rgba(0,0,0,.4)}.cards img:only-child{width:100%}
 .acts{display:flex;gap:8px;flex-wrap:wrap}.act{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:#3a1a2b;border:1px solid var(--line);font-size:13px;font-weight:600}
 .act.on{background:var(--wine);border-color:var(--rose)}.act.wa{background:#1f7a46;border-color:#25d366}
@@ -416,11 +418,44 @@ function openSheet(html){const s=document.createElement("div");s.className="shee
 // ---------- items you post from admin, shown at the top of each section ----------
 let EXI=ls.get("items",[]);
 const exOf=(sec,cat)=>EXI.filter(x=>x.sec===sec&&(cat==null||x.cat===cat));
-function exH(sec,kind,room,cat){return exOf(sec,cat).map(x=>x.locked?`<div class="item"><h3>👑 ${esc(x.title||"Pro "+kind.toLowerCase())}</h3><p class="note" style="margin:0 0 10px">For Pro members. ✨</p><button class="act" data-seepro>See Pro</button></div>`:(room?ritem:item)(x.text,kind,x.title||undefined)).join("")}
+function exH(sec,kind,room,cat){return exOf(sec,cat).map(x=>x.locked?`<div class="item"><h3>👑 ${esc(x.title||"Pro "+kind.toLowerCase())}</h3><p class="note" style="margin:0 0 10px">For Pro members. ✨</p><button class="act" data-seepro>See Pro</button></div>`:((room?ritem:item)(x.text,kind,x.title||undefined)).replace('<div class="item"',isNew("i"+x.id)?'<div class="item unread"':'<div class="item"')).join("")}
 const deck=sec=>[...exOf(sec).filter(x=>!x.locked).map(x=>x.text),...C[sec]];
 document.addEventListener("click",e=>{if(e.target.closest("[data-seepro]"))proSheet()});
-async function refreshItems(){const j=await api("/items?uid="+uid);if(!j.items)return;const nw=JSON.stringify(j.items);if(nw===JSON.stringify(EXI))return;EXI=j.items;ls.set("items",EXI);
+async function refreshItems(){const [j,st]=await Promise.all([api("/items?uid="+uid),api("/stories")]);if(st.stories)ls.set("stories",st.stories);if(!j.items)return;
+ if(!ls.get("readInit",0)){ls.set("readInit",1);[...j.items.map(x=>"i"+x.id),...(st.stories||[]).map(x=>"s"+x.id)].forEach(k=>READ.add(k));ls.set("read",[...READ])}
+ setTimeout(()=>{dots();openPending()},30);const nw=JSON.stringify(j.items);if(nw===JSON.stringify(EXI))return;EXI=j.items;ls.set("items",EXI);
  const top=stack[stack.length-1];if(top&&[notes,dates,talk,special,tease,tonight,learn,deep].includes(top[0])&&(top[0]!==tease&&top[0]!==tonight&&top[0]!==learn&&top[0]!==deep||unlocked)){const y=scrollY;top[0](top[1]);scrollTo(0,y)}}
+// ---------- 🔴 new / unread posts ----------
+let READ=new Set(ls.get("read",[]));
+const isNew=k=>!READ.has(k);
+function markRead(keys){keys=keys.filter(isNew);if(!keys.length)return;keys.forEach(k=>READ.add(k));ls.set("read",[...READ].slice(-3000));api("/read",{body:{uid,keys}});setTimeout(dots,50)}
+const LOUNGE_SECS=["notes","dates","talk","special"],ROOM_SECS=["tease","tonight","learn","deep"];
+function dots(){const unI=sec=>EXI.some(x=>x.sec===sec&&isNew("i"+x.id)),unS=()=>ls.get("stories",[]).some(x=>isNew("s"+x.id));
+ const roomNew=unS()||ROOM_SECS.some(unI);document.querySelector('nav [data-tab="room"]').classList.toggle("dot",roomNew);document.querySelector('nav [data-tab="lounge"]').classList.toggle("dot",LOUNGE_SECS.some(unI)&&tab!=="lounge");
+ V.querySelectorAll(".tile[data-go]").forEach(t=>{const g=t.dataset.go;t.classList.toggle("dot",g==="stories"?unS():unI(g))})}
+// a notification link: ?open=s12 (story) or ?open=i5 (posted item)
+let PENDING=(new URLSearchParams(location.search).get("open")||"").match(/^[si]\d+$/)?new URLSearchParams(location.search).get("open"):"";
+if(PENDING)history.replaceState(history.state,"",location.pathname);
+function openPending(){if(!PENDING)return;const k=PENDING,id=+k.slice(1);
+ if(k[0]==="s"){if(tab!=="room"){setTab("room");if(!unlocked)return}if(!unlocked)return;PENDING="";go(storyS,id);return}
+ const x=EXI.find(i=>i.id===id);if(!x)return;const F={notes,dates,talk,special,tease,tonight,learn,deep}[x.sec];if(!F){PENDING="";return}
+ if(LOUNGE_SECS.includes(x.sec)){PENDING="";if(tab!=="lounge")setTab("lounge");go(F,x.sec==="special"?x.cat:undefined);return}
+ if(tab!=="room"){setTab("room");if(!unlocked)return}if(!unlocked)return;PENDING="";go(F)}
+// ---------- 🔔 alerts (OneSignal web push) ----------
+let OS=null;
+function pushInit(){const P=INFO&&INFO.push;if(!P||!P.app||window.__osOn)return;if(P.origin&&P.origin!==location.origin)return;window.__osOn=1;
+ window.OneSignalDeferred=window.OneSignalDeferred||[];const sc=document.createElement("script");sc.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";sc.defer=true;document.head.appendChild(sc);
+ const dir=location.pathname.replace(/[^/]*$/,"");
+ OneSignalDeferred.push(async O=>{try{await O.init({appId:P.app,serviceWorkerPath:dir.slice(1)+"sw.js",serviceWorkerParam:{scope:dir},notifyButton:{enable:false}});await O.login(uid);OS=O;setTimeout(softAsk,12000)}catch(e){console.log("alerts",e)}})}
+const alertsOn=()=>!!(OS&&OS.Notifications.permission&&OS.User.PushSubscription.optedIn);
+const iosNeedsInstall=()=>/iPhone|iPad/.test(navigator.userAgent)&&!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);
+async function alertsTurnOn(){if(iosNeedsInstall())return toast("On iPhone: tap Share ⬆️ › Add to Home Screen, open ROOM 18 from there, then turn on alerts.",6000);
+ if(!OS)return toast("Alerts aren't ready yet. Try again in a moment.");if(typeof Notification!=="undefined"&&Notification.permission==="denied")return toast("Alerts are blocked. Tap the 🔒 next to the address bar › Notifications › Allow.",6000);
+ try{await OS.Notifications.requestPermission();if(!OS.User.PushSubscription.optedIn)await OS.User.PushSubscription.optIn()}catch(e){}toast(alertsOn()?"🔔 Alerts are on. You'll know when something new drops.":"Alerts are still off.")}
+function softAsk(){if(!OS||alertsOn()||(typeof Notification!=="undefined"&&Notification.permission==="denied"))return;const last=ls.get("askAt",0);if(Date.now()-last<3*864e5)return;ls.set("askAt",Date.now());
+ const {box,close}=openSheet(`<div class="gate" style="padding:6px"><div class="big">🔔</div><h2>Don't miss a thing</h2><p>Get a soft alert when a new story, love note or date idea drops.</p><p class="note">Alerts never show the story itself. Just a gentle heads-up. 🔒</p>
+  <button class="btn gold" id="saOn" style="width:100%">Turn on alerts</button><button class="btn" id="saNo" style="width:100%;margin-top:10px">Not now</button></div>`);
+ $("saOn").onclick=async()=>{close();await alertsTurnOn()};$("saNo").onclick=close}
 // ---------- saving, copying, sharing ----------
 const saved=()=>ls.get("saved",[]);const isSaved=t=>saved().some(s=>s.t===t);
 function toggleSave(t,kind,b){let S=saved();if(isSaved(t)){S=S.filter(s=>s.t!==t);toast("Removed from Saved")}else{S.unshift({t,kind,at:Date.now()});toast("Saved ♥")}ls.set("saved",S);if(b){b.classList.toggle("on",isSaved(t));b.innerHTML=isSaved(t)?"♥ Saved":"♡ Save"}}
@@ -488,7 +523,7 @@ async function shareCard(it,kind){let t=it.dataset.t||"",h=it.querySelector("h3"
 const item=(t,kind,title)=>`<div class="item" data-t="${esc(title?title+"\n\n"+t:t)}">${title?`<h3>${esc(title)}</h3>`:""}<p>${esc(t)}</p>${acts(title?title+"\n\n"+t:t,kind)}</div>`;
 // ---------- navigation (phone Back button works) ----------
 let tab="lounge",stack=[];
-function go(fn,arg,push=true){if(fn!==admin&&fn!==itemEdit&&fn!==storyEdit)setTimeout(refreshItems,50);if(push){stack.push([fn,arg]);history.pushState({d:stack.length},"")}fn(arg);scrollTo(0,0)}
+function go(fn,arg,push=true){setTimeout(()=>{const S={notes,dates,talk,special,tease,tonight,learn,deep};const sec=Object.keys(S).find(k=>S[k]===fn);if(sec)markRead(EXI.filter(x=>x.sec===sec&&(sec!=="special"||!arg||x.cat===arg)&&!x.locked).map(x=>"i"+x.id));dots()},400);if(fn!==admin&&fn!==itemEdit&&fn!==storyEdit)setTimeout(refreshItems,50);if(push){stack.push([fn,arg]);history.pushState({d:stack.length},"")}fn(arg);scrollTo(0,0)}
 addEventListener("popstate",()=>{if(document.querySelector(".sheet")){document.querySelector(".sheet").remove();return}if(stack.length>1){stack.pop();const[f,a]=stack[stack.length-1];f(a);scrollTo(0,0)}});
 const backBtn=()=>`<button class="back" id="bk">‹ Back</button>`;const wireBack=()=>{const b=$("bk");if(b)b.onclick=()=>history.back()};
 function setTab(t){tab=t;document.querySelectorAll("nav [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));stack=[];
@@ -605,8 +640,8 @@ function pinPad(title,sub,done){let v="";V.innerHTML=`<div class="gate"><div cla
  const show=()=>$("dots").querySelectorAll("i").forEach((d,i)=>d.classList.toggle("f",i<v.length));
  V.querySelectorAll("[data-k]").forEach(b=>b.onclick=async()=>{const k=b.dataset.k;if(k==="⌫")v=v.slice(0,-1);else if(v.length<4)v+=k;show();if(v.length===4){const r=await done(v);if(r===false){$("dots").classList.add("shake");setTimeout(()=>{v="";show();$("dots").classList.remove("shake")},450)}}});
  if($("forgot"))$("forgot").onclick=()=>{if(confirm("Reset Room 18? Your PIN and Room 18 saved items on this phone will be cleared.")){ls.set("pin","");ls.set("saved",saved().filter(s=>!s.room));toast("Room 18 reset. Set a new PIN.");pinSet()}}}
-function pinSet(){let first="";pinPad("Set your PIN","Choose 4 digits you'll remember.",async v=>{if(!first){first=v;pinPad("Confirm your PIN","Enter the same 4 digits again.",async w=>{if(w!==first){toast("PINs didn't match. Try again.");first="";setTimeout(pinSet,500);return false}ls.set("pin",await sha(w));unlocked=true;touch();toast("Room 18 is ready 🔐");roomHome()});return}})}
-function pinAsk(){pinPad("Enter your PIN","Room 18 is locked.",async v=>{if(await sha(v)!==ls.get("pin","")){toast("Wrong PIN");return false}unlocked=true;touch();roomHome()})}
+function pinSet(){let first="";pinPad("Set your PIN","Choose 4 digits you'll remember.",async v=>{if(!first){first=v;pinPad("Confirm your PIN","Enter the same 4 digits again.",async w=>{if(w!==first){toast("PINs didn't match. Try again.");first="";setTimeout(pinSet,500);return false}ls.set("pin",await sha(w));unlocked=true;touch();toast("Room 18 is ready 🔐");roomHome();setTimeout(openPending,50)});return}})}
+function pinAsk(){pinPad("Enter your PIN","Room 18 is locked.",async v=>{if(await sha(v)!==ls.get("pin","")){toast("Wrong PIN");return false}unlocked=true;touch();roomHome();setTimeout(openPending,50)})}
 const ritem=(t,kind,title)=>item(t,kind,title).replace('<div class="item"','<div class="item" data-room="1"');
 function wireRoom(root){wireActs(root);root.querySelectorAll('.item[data-room] [data-save]').forEach(b=>{const t=b.closest(".item").dataset.t;b.onclick=()=>{let S=saved();if(isSaved(t)){S=S.filter(s=>s.t!==t);toast("Removed from Saved")}else{S.unshift({t,kind:b.dataset.save,room:1,at:Date.now()});toast("Saved ♥")}ls.set("saved",S);b.classList.toggle("on",isSaved(t));b.innerHTML=isSaved(t)?"♥ Saved":"♡ Save"}})}
 function roomHome(){if(!unlocked)return room();
@@ -625,13 +660,13 @@ const guard=f=>a=>{if(!unlocked)return room();f(a)};
 const tease=guard(()=>{V.innerHTML=`${backBtn()}<h1>Tease</h1><p class="sub">Send one and watch them smile.</p>${exH("tease","Tease",true)}${C.tease.map(t=>ritem(t,"Tease")).join("")}`;wireBack();wireRoom(V)});
 const tonight=guard(()=>{V.innerHTML=`${backBtn()}<h1>Tonight</h1><p class="sub">Simple ideas to make the evening about the two of you.</p>${exH("tonight","Tonight",true)}${C.tonight.map(([h,t])=>ritem(t,"Tonight",h)).join("")}`;wireBack();wireRoom(V)});
 const stories=guard(()=>{const draw=()=>{if(!$("stList"))return;const L=ls.get("stories",[]);
-  $("stList").innerHTML=L.map(x=>`<button class="tile wide" data-sv="${x.id}" style="margin-bottom:12px;width:100%;${x.cover?`min-height:170px;background:linear-gradient(180deg,rgba(23,9,16,.15),rgba(23,9,16,.92)),url(${API}/img/${x.cover}) center/cover`:""}"><i>${x.pro?"👑":"📖"}</i><b>${esc(x.title)}${x.pro?'<span class="tag">Pro</span>':'<span class="tag g">New</span>'}${x.slides?'<span class="tag g">🖼 Illustrated</span>':""}</b><small>${esc(x.teaser)}…</small></button>`).join("")+
+  $("stList").innerHTML=L.map(x=>`<button class="tile wide" data-sv="${x.id}" style="margin-bottom:12px;width:100%;${x.cover?`min-height:170px;background:linear-gradient(180deg,rgba(23,9,16,.15),rgba(23,9,16,.92)),url(${API}/img/${x.cover}) center/cover`:""}"><i>${x.pro?"👑":"📖"}</i><b>${esc(x.title)}${x.pro?'<span class="tag">Pro</span>':""}${isNew("s"+x.id)?'<span class="tag" style="background:#f43f7a;color:#fff">New</span>':""}${x.slides?'<span class="tag g">🖼 Illustrated</span>':""}</b><small>${esc(x.teaser)}…</small></button>`).join("")+
   C.stories.map(([h,t],i)=>`<button class="tile wide" data-s="${i}" style="margin-bottom:12px;width:100%"><i>📖</i><b>${esc(h)}</b><small>${esc(t.slice(0,90))}…</small></button>`).join("");
   $("stList").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>go(story,+b.dataset.s));$("stList").querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>go(storyS,+b.dataset.sv))};
  V.innerHTML=`${backBtn()}<h1>Stories</h1><p class="sub">Short romantic stories.</p><div id="stList"></div>`;wireBack();draw();
  api("/stories").then(j=>{if(j.stories){ls.set("stories",j.stories);draw()}})});
 const story=guard(i=>{const[h,t]=C.stories[i];V.innerHTML=`${backBtn()}<h1>${esc(h)}</h1><p class="sub">${Math.max(1,Math.round(t.split(/\s+/).length/200))} min read</p><div class="reader">${esc(t)}</div><div class="item" data-room="1" data-t="${esc(h+"\n\n"+t)}" style="margin-top:20px">${acts(h+"\n\n"+t,"Story",false)}</div>`;wireBack();wireRoom(V)});
-const storyS=guard(async id=>{const x=ls.get("stories",[]).find(s=>s.id===id)||{title:"Story",teaser:"",mins:1};
+const storyS=guard(async id=>{markRead(["s"+id]);const x=ls.get("stories",[]).find(s=>s.id===id)||{title:"Story",teaser:"",mins:1};
  V.innerHTML=`${backBtn()}<h1>${esc(x.title)}</h1><p class="sub">${x.mins} min read${x.pro?' · <span class="tag">Pro</span>':""}</p><div id="sBody"><p class="note">Opening…</p></div>`;wireBack();
  const j=await api("/story/"+id+"?uid="+uid);const e=$("sBody");if(!e||!unlocked)return;
  if(j.body){const t=j.title+"\n\n"+j.body,act=`<div class="item" data-room="1" data-t="${esc(t)}" style="margin-top:20px">${acts(t,"Story",false)}</div>`;
@@ -655,6 +690,7 @@ function discreetUI(){const on=ls.get("discreet",false);$("roomLabel").textConte
 $("setBtn").onclick=()=>{const s=document.createElement("div");s.className="sheet";history.pushState({s:1},"");
  s.innerHTML=`<div class="box"><h2 style="margin-top:0">Settings</h2>
   <div class="srow"><div><b>👑 ROOM 18 Pro</b><br><small style="color:var(--sub)">${proNow()?"On until "+fdate(ME.until):"Pro stories and more AI letters"}</small></div><button class="act" id="sPro">${proNow()?"View":"See Pro"}</button></div>
+  <div class="srow"><div><b>🔔 Alerts</b><br><small style="color:var(--sub)">${alertsOn()?"On. You'll know when something new drops":"Get told when new stories drop"}</small></div><button class="act" id="sAl">${alertsOn()?"Turn off":"Turn on"}</button></div>
   <div class="srow"><div><b>Discreet mode</b><br><small style="color:var(--sub)">Shows "Private" instead of "Room 18", and a plain browser tab title</small></div><button class="switch ${ls.get("discreet",false)?"on":""}" id="sDis"></button></div>
   <div class="srow"><div><b>Change Room 18 PIN</b></div><button class="act" id="sPin">Change</button></div>
   <div class="srow"><div><b>Lock Room 18 now</b></div><button class="act" id="sLock">Lock</button></div>
@@ -662,6 +698,7 @@ $("setBtn").onclick=()=>{const s=document.createElement("div");s.className="shee
   <button class="btn" id="sClose" style="width:100%;margin-top:16px">Close</button></div>`;
  document.body.appendChild(s);const close=()=>history.back();s.onclick=e=>{if(e.target===s)close()};$("sClose").onclick=close;
  $("sPro").onclick=()=>{close();setTimeout(()=>proSheet(),60)};
+ $("sAl").onclick=async()=>{if(alertsOn()){try{await OS.User.PushSubscription.optOut()}catch(e){}toast("Alerts turned off");close()}else{close();await alertsTurnOn()}};
  $("sDis").onclick=e=>{ls.set("discreet",!ls.get("discreet",false));e.target.classList.toggle("on");discreetUI()};
  $("sLock").onclick=()=>{unlocked=false;close();toast("Locked 🔒");if(tab==="room")setTimeout(()=>room(),50)};
  $("sPin").onclick=()=>{close();setTimeout(()=>{tab="room";document.querySelectorAll("nav [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab==="room"));
@@ -670,7 +707,7 @@ $("setBtn").onclick=()=>{const s=document.createElement("div");s.className="shee
 let adminPin="",taps=0,tapT;
 document.querySelector(".logo").onclick=()=>{taps++;clearTimeout(tapT);tapT=setTimeout(()=>taps=0,1500);if(taps<5)return;taps=0;
  if(adminPin)return go(admin);const {box,close}=openSheet(`<h2 style="margin-top:0">Admin</h2><label>Admin PIN</label><input id="aPin" type="password" inputmode="numeric" autocomplete="current-password"><button class="btn pri" id="aGo" style="width:100%;margin-top:12px">Open admin</button>`);
- $("aPin").focus();const goIn=async()=>{const pin=$("aPin").value.trim();if(!pin)return;const j=await api("/admin/check",{pin,body:{}});if(j.ok){adminPin=pin;close();setTimeout(()=>go(admin),60)}else toast(j.error)};
+ $("aPin").focus();const goIn=async()=>{const pin=$("aPin").value.trim();if(!pin)return;const j=await api("/admin/check",{pin,body:{site:location.origin+location.pathname.replace(/[^/]*$/,"")}});if(j.ok){adminPin=pin;close();setTimeout(()=>go(admin),60)}else toast(j.error)};
  $("aGo").onclick=goIn;$("aPin").onkeydown=e=>{if(e.key==="Enter")goIn()}};
 const A=(p,body)=>api(p,{pin:adminPin,body});
 async function admin(sec){sec=sec||"items";if(stack.length&&stack[stack.length-1][0]===admin)stack[stack.length-1][1]=sec;
@@ -695,7 +732,7 @@ async function admin(sec){sec=sec||"items";if(stack.length&&stack[stack.length-1
    $("agOut").innerHTML=`<div class="code">${esc(r.code)}</div><div class="item" data-t="${esc(t)}" style="padding:0;border:0;background:none">${acts(t,"Gift code")}</div>`;wireActs($("agOut"))}}
  if(sec==="stats"){const j=await A("/admin/stats");if(j.error)return B.innerHTML=`<p class="note">${esc(j.error)}</p>`;
   const t=(n,l)=>`<div class="stat"><b>${n}</b><small>${l}</small></div>`;
-  B.innerHTML=`<div class="stats">${t(j.usersToday,"People today")}${t(j.users7,"People, last 7 days")}${t(j.usersAll,"People, all time")}${t(j.proActive,"Pro members now")}${t(j.sales30,"Sales, last 30 days")}${t(naira(j.revenue30),"Income, last 30 days")}${t(naira(j.revenueAll),"Income, all time")}${t(j.lettersToday,"AI letters today")}${t(j.stories,"Your live stories")}${t(j.items||0,"Your posted items")}</div><p class="note" style="margin-top:12px">Paystack takes its fee from each payment. See exact payouts in your Paystack dashboard.</p>`}}
+  B.innerHTML=`<div class="stats">${t(j.usersToday,"People today")}${t(j.users7,"People, last 7 days")}${t(j.usersAll,"People, all time")}${t(j.proActive,"Pro members now")}${t(j.sales30,"Sales, last 30 days")}${t(naira(j.revenue30),"Income, last 30 days")}${t(naira(j.revenueAll),"Income, all time")}${t(j.lettersToday,"AI letters today")}${t(j.stories,"Your live stories")}${t(j.items||0,"Your posted items")}${t(j.push?"On ✓":"Off","🔔 Alerts")}</div><p class="note" style="margin-top:12px">Paystack takes its fee from each payment. See exact payouts in your Paystack dashboard.</p>`}}
 const ASECS=[["notes","💬 Love notes"],["dates","🕯️ Date nights"],["talk","🃏 Talk cards"],["special","🎉 Special days"],["tease","😉 Tease (Room 18)"],["tonight","🌙 Tonight (Room 18)"],["learn","💡 Learn (Room 18)"],["deep","💞 Deeper talk (Room 18)"]];
 const ATITLE={dates:"Idea name",tonight:"Idea name",learn:"Tip title"};
 function itemEdit(x){x={pro:0,live:1,title:"",text:"",cat:"",...x};const sn=(ASECS.find(s=>s[0]===x.sec)||["",""])[1],cats=[...new Set([...Object.keys(C.special),...exOf("special").map(i=>i.cat).filter(Boolean)])];
@@ -705,10 +742,11 @@ function itemEdit(x){x={pro:0,live:1,title:"",text:"",cat:"",...x};const sn=(ASE
   <label>Text</label><textarea id="iX" rows="6" placeholder="Write it here…">${esc(x.text)}</textarea>
   <div class="srow"><div><b>👑 Pro only</b><br><small style="color:var(--sub)">Off = free for everyone</small></div><button class="switch ${x.pro?"on":""}" id="iP"></button></div>
   <div class="srow"><div><b>Show in the app</b><br><small style="color:var(--sub)">Off = hidden draft</small></div><button class="switch ${x.live?"on":""}" id="iL"></button></div>
+  ${x.notified?`<p class="note" style="margin-top:12px">🔔 Alert already sent for this post.</p>`:`<div class="srow"><div><b>🔔 Alert everyone</b><br><small style="color:var(--sub)">Sends one alert when it goes live (+ a reminder after 24h to those who haven't opened it)</small></div><button class="switch on" id="xN"></button></div><label>Alert message (optional)</label><input id="xM" maxlength="140" placeholder="Leave empty for a discreet default">`}
   <button class="btn pri sticky" id="iS" style="width:100%;margin-top:16px">Save</button>${x.id?'<button class="btn" id="iD" style="width:100%;margin-top:10px;color:#ff8fab">Delete</button>':""}`;
- wireBack();["iP","iL"].forEach(i=>$(i).onclick=e=>e.target.classList.toggle("on"));
- $("iS").onclick=async()=>{const b=$("iS");b.disabled=true;const r=await A("/admin/item",{id:x.id,sec:x.sec,cat:$("iCat")?$("iCat").value.trim():"",title:$("iT")?$("iT").value:"",text:$("iX").value,pro:$("iP").classList.contains("on"),live:$("iL").classList.contains("on")});b.disabled=false;
-  if(r.error)return toast(r.error);toast("Saved ✓");refreshItems();history.back()};
+ wireBack();["iP","iL","xN"].forEach(i=>{if($(i))$(i).onclick=e=>e.target.classList.toggle("on")});
+ $("iS").onclick=async()=>{const b=$("iS");b.disabled=true;const r=await A("/admin/item",{id:x.id,sec:x.sec,cat:$("iCat")?$("iCat").value.trim():"",title:$("iT")?$("iT").value:"",text:$("iX").value,pro:$("iP").classList.contains("on"),live:$("iL").classList.contains("on"),notify:$("xN")?$("xN").classList.contains("on"):false,msg:$("xM")?$("xM").value:""});b.disabled=false;
+  if(r.error)return toast(r.error);toast(pushMsg("Saved ✓",r.push));refreshItems();history.back()};
  if($("iD"))$("iD").onclick=async()=>{if(!confirm("Delete this for good?"))return;const r=await A("/admin/item",{action:"delete",id:x.id});if(r.error)return toast(r.error);toast("Deleted");refreshItems();history.back()}}
 // ✨ illustrated slides editor (admin): slides are grouped into scenes; each scene has one picture
 async function slidesEdit(x){let S=[],cast="";try{S=JSON.parse(x.slides||"[]")}catch(e){}if(S[0]&&S[0].cast)cast=S[0].cast;let style=ls.get("artStyle","moody"),busy=false;
@@ -747,20 +785,22 @@ async function slidesEdit(x){let S=[],cast="";try{S=JSON.parse(x.slides||"[]")}c
    for(let k=i;k<S.length&&S[k].scene===S[i].scene;k++)S[k].img=j.img;done++;draw()}
   busy=false;draw();if(done)toast(`Painted ${done} picture${done>1?"s":""} ✓ Remember to Save`)}
  if(planned)draw()}
+const pushMsg=(m,p)=>!p?m:p.sent?`${m} 🔔 Alert sent${p.recipients!=null?` to ${p.recipients}`:""}`:p.skipped?`${m} (alerts not set up yet)`:`${m} ⚠️ ${p.error||"Alert not sent"}`;
 function storyEdit(x){x=x||{title:"",body:"",pro:1,live:1};
  V.innerHTML=`${backBtn()}<h1>${x.id?"Edit story":"New story"}</h1><p class="sub">It appears in Room 18 › Stories. Keep it tasteful: romance and tension, then fade to black.</p>
   <label>Title</label><input id="eT" value="${esc(x.title)}" placeholder="e.g. The Rainy Saturday">
   <label>Story <span id="eW" style="font-weight:400"></span></label><textarea id="eB" class="big" placeholder="Write or paste the story here. Leave an empty line between paragraphs.">${esc(x.body)}</textarea>
   <div class="srow"><div><b>👑 Pro only</b><br><small style="color:var(--sub)">Off = free for everyone</small></div><button class="switch ${x.pro?"on":""}" id="eP"></button></div>
   <div class="srow"><div><b>Show in the app</b><br><small style="color:var(--sub)">Off = hidden draft</small></div><button class="switch ${x.live?"on":""}" id="eL"></button></div>
+  ${x.notified?`<p class="note" style="margin-top:12px">🔔 Alert already sent for this post.</p>`:`<div class="srow"><div><b>🔔 Alert everyone</b><br><small style="color:var(--sub)">Sends one alert when it goes live (+ a reminder after 24h to those who haven't opened it)</small></div><button class="switch on" id="xN"></button></div><label>Alert message (optional)</label><input id="xM" maxlength="140" placeholder="Leave empty for a discreet default">`}
   <button class="btn pri sticky" id="eS" style="width:100%;margin-top:16px">Save story</button>${x.id?`<div class="item" style="margin-top:18px"><h3>🖼 Illustrated slides</h3><p class="note" style="margin:0 0 10px">${(()=>{let n=0;try{n=JSON.parse(x.slides||"[]").length}catch(e){}return n?`This story has ${n} illustrated slides. Readers swipe through them.`:"Turn this story into swipeable slides with an AI picture for each part."})()}</p><button class="btn gold" id="eSl" style="width:100%">✨ ${x.slides?"Edit illustrated slides":"Make illustrated slides"}</button></div><button class="btn" id="eD" style="width:100%;margin-top:10px;color:#ff8fab">Delete story</button>`:'<p class="note" style="margin-top:12px">Save the story first, then open it again to add illustrated slides.</p>'}`;
  wireBack();const wc=()=>{const n=$("eB").value.trim().split(/\s+/).filter(Boolean).length;$("eW").textContent=`· ${n} words · about ${Math.max(1,Math.round(n/200))} min read`};wc();$("eB").oninput=wc;
- ["eP","eL"].forEach(i=>$(i).onclick=e=>e.target.classList.toggle("on"));
- $("eS").onclick=async()=>{const b=$("eS");b.disabled=true;const r=await A("/admin/story",{id:x.id,title:$("eT").value,body:$("eB").value,pro:$("eP").classList.contains("on"),live:$("eL").classList.contains("on")});b.disabled=false;
-  if(r.error)return toast(r.error);toast("Story saved ✓");history.back()};
+ ["eP","eL","xN"].forEach(i=>{if($(i))$(i).onclick=e=>e.target.classList.toggle("on")});
+ $("eS").onclick=async()=>{const b=$("eS");b.disabled=true;const r=await A("/admin/story",{id:x.id,title:$("eT").value,body:$("eB").value,pro:$("eP").classList.contains("on"),live:$("eL").classList.contains("on"),notify:$("xN")?$("xN").classList.contains("on"):false,msg:$("xM")?$("xM").value:""});b.disabled=false;
+  if(r.error)return toast(r.error);toast(pushMsg("Story saved ✓",r.push));history.back()};
  if($("eSl"))$("eSl").onclick=()=>go(slidesEdit,x);
  if($("eD"))$("eD").onclick=async()=>{if(!confirm("Delete this story for good?"))return;const r=await A("/admin/story",{action:"delete",id:x.id});if(r.error)return toast(r.error);toast("Deleted");history.back()}}
-discreetUI();history.replaceState({d:0},"");setTab("lounge");refreshMe();payReturn();refreshItems();
+discreetUI();history.replaceState({d:0},"");setTab("lounge");refreshMe();payReturn();refreshItems();refreshInfo().then(pushInit);
 if("serviceWorker"in navigator&&location.protocol==="https:"&&!/claude|anthropic/.test(location.host))navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
 </script>
