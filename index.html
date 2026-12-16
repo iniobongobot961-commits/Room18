@@ -708,8 +708,10 @@ function itemEdit(x){x={pro:0,live:1,title:"",text:"",cat:"",...x};const sn=(ASE
 // ✨ illustrated slides editor (admin): slides are grouped into scenes; each scene has one picture
 async function slidesEdit(x){let S=[],cast="";try{S=JSON.parse(x.slides||"[]")}catch(e){}if(S[0]&&S[0].cast)cast=S[0].cast;let style=ls.get("artStyle","moody"),busy=false;
  V.innerHTML=`${backBtn()}<h1>Illustrated slides</h1><p class="sub">${esc(x.title)}</p><div id="sBox"><p class="note">Loading…</p></div>`;wireBack();
- const plan=async()=>{$("sBox").innerHTML='<p class="note">✨ Reading your story and planning the scenes… (about 10–20 seconds)</p>';const j=await A("/admin/story/plan",{id:x.id});if(j.error){$("sBox").innerHTML=`<p class="note">${esc(j.error)}</p>`;return false}S=j.slides;cast=j.cast||"";return true};
- if(!S.length&&!(await plan()))return;
+ const plan=async quick=>{$("sBox").innerHTML=`<p class="note">${quick?"Splitting your story into slides…":"✨ Reading your story and planning the scenes… (up to 40 seconds)"}</p>`;const j=await A("/admin/story/plan",{id:x.id,quick:!!quick});
+  if(j.error||!j.slides){$("sBox").innerHTML=`<p class="note">${esc(j.error||"The planner didn't answer.")}${j._s?` (code ${j._s})`:""}</p><button class="btn gold" id="pRetry" style="width:100%;margin-top:10px">↻ Try again</button><button class="btn" id="pQuick" style="width:100%;margin-top:10px">⚡ Quick split (you write the picture descriptions)</button>`;
+   $("pRetry").onclick=async()=>{if(await plan())draw()};$("pQuick").onclick=async()=>{if(await plan(true))draw()};return false}S=j.slides;cast=j.cast||"";return true};
+ const planned=!!S.length||await plan();
  const first=i=>i===0||S[i-1].scene!==S[i].scene,head=i=>{let k=i;while(k>0&&S[k-1].scene===S[i].scene)k--;return k};
  const draw=()=>{const B=$("sBox");if(!B)return;let sc=0;const missing=S.filter((t,i)=>first(i)&&!t.img).length;
   B.innerHTML=`<label>Picture style</label><div class="chips" id="aStyle">${[["moody","🍷 Moody painting"],["silhouette","🌆 Silhouettes"],["watercolor","🎨 Watercolour"]].map(([k,t])=>`<button class="chip ${k===style?"on":""}" data-st="${k}">${t}</button>`).join("")}</div>
@@ -739,7 +741,7 @@ async function slidesEdit(x){let S=[],cast="";try{S=JSON.parse(x.slides||"[]")}c
    const j=await A("/admin/story/paint",{id:x.id,prompt:S[i].prompt||S[i].text.slice(0,200),cast,style});if(!j.img){toast(j.error||"Couldn't paint");break}
    for(let k=i;k<S.length&&S[k].scene===S[i].scene;k++)S[k].img=j.img;done++;draw()}
   busy=false;draw();if(done)toast(`Painted ${done} picture${done>1?"s":""} ✓ Remember to Save`)}
- draw()}
+ if(planned)draw()}
 function storyEdit(x){x=x||{title:"",body:"",pro:1,live:1};
  V.innerHTML=`${backBtn()}<h1>${x.id?"Edit story":"New story"}</h1><p class="sub">It appears in Room 18 › Stories. Keep it tasteful: romance and tension, then fade to black.</p>
   <label>Title</label><input id="eT" value="${esc(x.title)}" placeholder="e.g. The Rainy Saturday">
