@@ -6,6 +6,9 @@
 <title>ROOM 18 by IniArt™</title>
 <meta name="description" content="Love, romance and closeness for adults in love.">
 <meta name="theme-color" content="#170910">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -451,6 +454,7 @@ function storyEdit(x){x=x||{title:"",body:"",pro:1,live:1};
   if(r.error)return toast(r.error);toast("Story saved ✓");history.back()};
  if($("eD"))$("eD").onclick=async()=>{if(!confirm("Delete this story for good?"))return;const r=await A("/admin/story",{action:"delete",id:x.id});if(r.error)return toast(r.error);toast("Deleted");history.back()}}
 discreetUI();history.replaceState({d:0},"");setTab("lounge");refreshMe();payReturn();
+if("serviceWorker"in navigator&&location.protocol==="https:"&&!/claude|anthropic/.test(location.host))navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
 </script>
 </body>
