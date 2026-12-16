@@ -31,6 +31,7 @@ h1{font:700 26px/1.2 "Playfair Display",serif;margin:14px 0 4px}h2{font:700 21px
 .back{display:inline-flex;align-items:center;gap:6px;color:var(--gold);font-weight:600;padding:10px 0 0}
 .item{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px}
 .item p{margin:0 0 12px;white-space:pre-line}.item h3{margin:0 0 6px;font:700 17px "Playfair Display",serif;color:var(--gold)}
+.cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.cards img{width:78%;flex:none;border-radius:14px;scroll-snap-align:center;box-shadow:0 10px 24px rgba(0,0,0,.4)}.cards img:only-child{width:100%}
 .acts{display:flex;gap:8px;flex-wrap:wrap}.act{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:#3a1a2b;border:1px solid var(--line);font-size:13px;font-weight:600}
 .act.on{background:var(--wine);border-color:var(--rose)}.act.wa{background:#1f7a46;border-color:#25d366}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
@@ -241,9 +242,43 @@ const saved=()=>ls.get("saved",[]);const isSaved=t=>saved().some(s=>s.t===t);
 function toggleSave(t,kind,b){let S=saved();if(isSaved(t)){S=S.filter(s=>s.t!==t);toast("Removed from Saved")}else{S.unshift({t,kind,at:Date.now()});toast("Saved ♥")}ls.set("saved",S);if(b){b.classList.toggle("on",isSaved(t));b.innerHTML=isSaved(t)?"♥ Saved":"♡ Save"}}
 async function copy(t){try{await navigator.clipboard.writeText(t);toast("Copied")}catch(e){toast("Hold the text to copy it")}}
 function wa(t){location.href="https://wa.me/?text="+encodeURIComponent(t)}
-function acts(t,kind,send=true){return `<div class="acts"><button class="act ${isSaved(t)?"on":""}" data-save="${esc(kind)}">${isSaved(t)?"♥ Saved":"♡ Save"}</button><button class="act" data-copy>Copy</button>${send?'<button class="act wa" data-wa>Send on WhatsApp</button>':""}</div>`}
+function acts(t,kind,send=true){return `<div class="acts"><button class="act ${isSaved(t)?"on":""}" data-save="${esc(kind)}">${isSaved(t)?"♥ Saved":"♡ Save"}</button><button class="act" data-copy>Copy</button><button class="act wa" data-card>💌 Share card</button></div>`}
 function wireActs(root){root.querySelectorAll(".item").forEach(it=>{const t=it.dataset.t;if(t==null)return;
- const s=it.querySelector("[data-save]");if(s)s.onclick=()=>toggleSave(t,s.dataset.save,s);const c=it.querySelector("[data-copy]");if(c)c.onclick=()=>copy(t);const w=it.querySelector("[data-wa]");if(w)w.onclick=()=>wa(t)})}
+ const s=it.querySelector("[data-save]");if(s)s.onclick=()=>toggleSave(t,s.dataset.save,s);const c=it.querySelector("[data-copy]");if(c)c.onclick=()=>copy(t);const w=it.querySelector("[data-card]");if(w)w.onclick=()=>shareCard(it,(it.querySelector("[data-save]")||{}).dataset?.save||"")})}
+// ---------- 💌 share as a ROOM 18 picture card (wine & gold, ROOM 18 at the foot) ----------
+const CW=1080,CH=1350;
+function cwrap(c,text,maxW){const out=[];String(text).split(/\n+/).map(p=>p.trim()).filter(Boolean).forEach((para,pi,arr)=>{let line="";for(const w of para.split(/\s+/)){const tt=line?line+" "+w:w;if(c.measureText(tt).width>maxW&&line){out.push({t:line});line=w}else line=tt}out.push({t:line,gap:pi<arr.length-1})});return out}
+async function cardCanvases(body,kind,title){
+ try{await Promise.all(['600 40px "Playfair Display"','700 40px "Playfair Display"','italic 600 40px "Playfair Display"','500 20px Poppins','600 20px Poppins'].map(f=>document.fonts.load(f)))}catch(e){}
+ const m=96,tw=CW-m*2,footTop=CH-190,short=body.length<220,tmp=document.createElement("canvas").getContext("2d");
+ // heading block height
+ let tpx=56,tl=[];if(title){tmp.font=`700 ${tpx}px "Playfair Display",serif`;tl=cwrap(tmp,title,tw);while(tl.length>2&&tpx>36){tpx-=4;tmp.font=`700 ${tpx}px "Playfair Display",serif`;tl=cwrap(tmp,title,tw)}}
+ const headH=150+(title?tl.length*tpx*1.2+30:0),area=footTop-headH-50,font=px=>`${short?"italic ":""}600 ${px}px "Playfair Display",Georgia,serif`;
+ const fits=(px)=>{tmp.font=font(px);const L=cwrap(tmp,body,tw);return{L,h:L.reduce((a,l)=>a+px*1.45+(l.gap?px*.6:0),0)}};
+ let px=short?72:52,r=fits(px);while(r.h>area&&px>36){px-=2;r=fits(px)}
+ const pages=[[]];let used=0;for(const l of r.L){const lh=px*1.45+(l.gap?px*.6:0);if(used+px*1.45>area&&pages[pages.length-1].length){pages.push([]);used=0}pages[pages.length-1].push(l);used+=lh}
+ return pages.map((pg,pi)=>{const cv=document.createElement("canvas");cv.width=CW;cv.height=CH;const c=cv.getContext("2d");
+  const g=c.createRadialGradient(CW*.85,-CH*.1,0,CW*.85,-CH*.1,CH*1.15);g.addColorStop(0,"#5a1838");g.addColorStop(.55,"#2a0f1d");g.addColorStop(1,"#150810");c.fillStyle=g;c.fillRect(0,0,CW,CH);
+  c.strokeStyle="rgba(229,192,123,.55)";c.lineWidth=3;c.strokeRect(36,36,CW-72,CH-72);c.strokeStyle="rgba(229,192,123,.25)";c.lineWidth=1.5;c.strokeRect(50,50,CW-100,CH-100);
+  c.textBaseline="top";c.textAlign="center";c.fillStyle="#f43f7a";c.font='600 26px Poppins,sans-serif';try{c.letterSpacing="7px"}catch(e){}c.fillText(String(kind||"With love").toUpperCase()+(pages.length>1?`  ·  ${pi+1}/${pages.length}`:""),CW/2,104);try{c.letterSpacing="0px"}catch(e){}
+  let y=150;if(title&&pi===0){c.fillStyle="#e5c07b";c.font=`700 ${tpx}px "Playfair Display",serif`;for(const l of tl){c.fillText(l.t,CW/2,y);y+=tpx*1.2}y+=30}else if(title)y+=0;
+  const bh=pg.reduce((a,l)=>a+px*1.45+(l.gap?px*.6:0),0),top=pi===0?headH:150;y=short?Math.max(top,top+(area-bh)/2):top+10;
+  if(short){c.fillStyle="rgba(244,63,122,.35)";c.font='700 200px "Playfair Display",serif';c.fillText("“",CW/2,y-170)}
+  c.fillStyle="#fbeff4";c.font=font(px);c.textAlign=short?"center":"left";for(const l of pg){c.fillText(l.t,short?CW/2:m,y);y+=px*1.45+(l.gap?px*.6:0)}
+  // footer
+  c.textAlign="center";c.strokeStyle="rgba(229,192,123,.5)";c.lineWidth=2;c.beginPath();c.moveTo(CW/2-170,footTop+20);c.lineTo(CW/2-34,footTop+20);c.moveTo(CW/2+34,footTop+20);c.lineTo(CW/2+170,footTop+20);c.stroke();
+  c.fillStyle="#f43f7a";c.font='30px "Segoe UI Symbol","Noto Color Emoji",sans-serif';c.textBaseline="middle";c.fillText("♥",CW/2,footTop+20);c.textBaseline="top";
+  c.fillStyle="#e5c07b";c.font='700 54px "Playfair Display",serif';try{c.letterSpacing="10px"}catch(e){}c.fillText("ROOM 18",CW/2+5,footTop+50);try{c.letterSpacing="0px"}catch(e){}
+  c.fillStyle="#c9a3b4";c.font='500 24px Poppins,sans-serif';c.fillText("by IniArt™ · love & romance",CW/2,footTop+118);return cv})}
+async function shareCard(it,kind){let t=it.dataset.t||"",h=it.querySelector("h3"),title="";if(h){title=h.textContent;t=t.slice(title.length).trim()}else if(kind==="Story"||kind==="Love letter"&&false){const i=t.indexOf("\n\n");if(i>0&&i<90){title=t.slice(0,i);t=t.slice(i+2)}}
+ const {box,close}=openSheet('<p class="note" style="text-align:center">Making your card…</p>');const cvs=await cardCanvases(t,kind,title);
+ box.innerHTML=`<h2 style="margin-top:0">💌 Your card${cvs.length>1?`s (${cvs.length})`:""}</h2><div class="cards">${cvs.map(c=>`<img src="${c.toDataURL("image/jpeg",.85)}" alt="ROOM 18 card">`).join("")}</div>
+  <button class="btn gold" id="cdShare" style="width:100%;margin-top:12px">Share picture${cvs.length>1?"s":""}</button><div class="row"><button class="btn" id="cdSave">Save to phone</button><button class="btn" id="cdText">Send as text</button></div>`;
+ const files=async()=>Promise.all(cvs.map((c,i)=>new Promise(r=>c.toBlob(b=>r(new File([b],`room18-${(kind||"card").toLowerCase().replace(/\W+/g,"-")}${cvs.length>1?"-"+(i+1):""}.png`,{type:"image/png"})),"image/png"))));
+ const save=fs=>{fs.forEach((f,i)=>setTimeout(()=>{const u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)},i*500));toast(fs.length>1?`Saved ${fs.length} pictures`:"Saved to your phone")};
+ $("cdShare").onclick=async()=>{const fs=await files();if(navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs})}catch(e){}}else{save(fs);toast("Saved. Share it from your gallery.")}};
+ $("cdSave").onclick=async()=>save(await files());$("cdText").onclick=()=>wa(it.dataset.t)}
+
 const item=(t,kind,title)=>`<div class="item" data-t="${esc(title?title+"\n\n"+t:t)}">${title?`<h3>${esc(title)}</h3>`:""}<p>${esc(t)}</p>${acts(title?title+"\n\n"+t:t,kind)}</div>`;
 // ---------- navigation (phone Back button works) ----------
 let tab="lounge",stack=[];
