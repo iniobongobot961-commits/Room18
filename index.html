@@ -72,6 +72,10 @@ body[data-rsize="1"] .slide.ov .stxt{zoom:.9}body[data-rsize="3"] .slide.ov .stx
 .cover[style*="url("] .cv-t,.cover[style*="url("] .cv-m{color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6)}.cover .cv-m{color:var(--sub);font-size:13px;margin:0}
 .cv-tools{display:flex;gap:10px;margin-bottom:16px}.cv-tools .act{flex:1}.cv-tools .act.on{background:var(--gold);color:var(--bg)}
 .moods{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.mood{padding:12px 6px;border-radius:14px;border:2px solid transparent;font-size:12px;font-weight:600;color:#fff;text-align:center}.mood.on{border-color:var(--gold)}.mood b{display:block;font-size:22px}
+.rx{margin:22px 0 6px;text-align:center}.rx-q{color:var(--sub);font-size:13px;margin:0 0 10px}.rx-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.rx-row button{min-width:58px;padding:8px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:22px;line-height:1;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .15s}
+.rx-row button b{font:600 12px Poppins;color:var(--sub);min-height:14px}.rx-row button.on{border-color:var(--gold);background:rgba(229,192,123,.16);transform:scale(1.08)}.rx-row button.on b{color:var(--gold)}
+.rx-row button.pop{animation:pop .35s ease}@keyframes pop{50%{transform:scale(1.35)}}.rxn{display:inline-block;margin-left:8px;font-size:12px;opacity:.9}
 .cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.cards img{width:78%;flex:none;border-radius:14px;scroll-snap-align:center;box-shadow:0 10px 24px rgba(0,0,0,.4)}.cards img:only-child{width:100%}
 .acts{display:flex;gap:8px;flex-wrap:wrap}.act{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:#3a1a2b;border:1px solid var(--line);font-size:13px;font-weight:600}
 .act.on{background:var(--wine);border-color:var(--rose)}.act.wa{background:#1f7a46;border-color:#25d366}
@@ -499,7 +503,7 @@ function playSound(kinds){kinds=[].concat(kinds);stopSound();try{AC=AC||new (win
  if(has("piano")){pianoPlay(out,timers,kinds.length>1?.75:1)}
  SND={stop(){timers.forEach(clearInterval);out.gain.cancelScheduledValues(AC.currentTime);out.gain.setValueAtTime(out.gain.value,AC.currentTime);out.gain.linearRampToValueAtTime(0,AC.currentTime+.8);setTimeout(()=>{nodes.forEach(n=>{try{n.stop()}catch(e){}});out.disconnect()},900)}};
  const b=$("rdSnd");if(b)b.classList.add("on")}
-const tileBg=k=>{const P=MOODS[moodOf(k)].pal;return k==="letter"?`background:linear-gradient(135deg,${P.g[0]},${P.g[2]});color:${P.ink}`:`background:linear-gradient(135deg,${P.g[0]},${P.g[2]})`};
+const tileBg=k=>{const P=MOODS[moodOf(k)].pal;return k==="letter"?`background:linear-gradient(135deg,${P.g[0]},${P.g[2]});color:${P.ink};--sub:#7a6450;--ink:#3b2a1e`:`background:linear-gradient(135deg,${P.g[0]},${P.g[2]})`};
 // 🎹 soft piano: warm chords, a slow arpeggio and a gentle melody, with a soft room echo. It never repeats exactly.
 function pianoPlay(out,timers,level){
  const bus=AC.createGain();bus.gain.value=1.5*level;const dry=AC.createGain();dry.gain.value=.75;const wet=AC.createGain();wet.gain.value=.45;
@@ -528,6 +532,18 @@ function storyCover(title,mins,mood,extra,img){const M=MOODS[mood];return `${bac
  <div class="cv-tools"><button class="act" id="rdAa">Aa  Reading</button><button class="act" id="rdSnd">🎧 Sound</button></div>`}
 function wireCover(mood){$("rdAa").onclick=rdSheet;$("rdSnd").onclick=()=>SND?stopSound():soundSheet(mood)}
 
+// ---------- ❤️ story reactions ----------
+const RXE=["❤️","🔥","😍","😢","😮"];
+const reactBar=k=>`<div class="rx" data-k="${k}"><p class="rx-q">How did this story make you feel?</p><div class="rx-row">${RXE.map(e=>`<button data-e="${e}" aria-label="React ${e}">${e}<b></b></button>`).join("")}</div></div>`;
+function paintRx(el,c,mine){el.querySelectorAll("[data-e]").forEach(b=>{const n=(c||{})[b.dataset.e]||0;b.querySelector("b").textContent=n?n:"";b.classList.toggle("on",b.dataset.e===mine)})}
+async function wireRx(root){const el=(root||V).querySelector(".rx");if(!el)return;const k=el.dataset.k;let st={c:{},mine:""};
+ const j=await api(`/reacts?keys=${k}&uid=${uid}`);if(j.reacts&&j.reacts[k])st=j.reacts[k];paintRx(el,st.c,st.mine);
+ el.querySelectorAll("[data-e]").forEach(b=>b.onclick=async()=>{const e=b.dataset.e,prev=st.mine,c={...st.c};if(prev)c[prev]=Math.max(0,(c[prev]||1)-1);const next=prev===e?"":e;if(next)c[next]=(c[next]||0)+1;
+  st={c,mine:next};paintRx(el,c,next);b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");
+  const r=await api("/react",{body:{uid,k,e:next}});if(r.c){st={c:r.c,mine:r.mine};paintRx(el,r.c,r.mine)}else toast(r.error||"No connection")})}
+async function listRx(){const tiles=[...V.querySelectorAll("[data-sv],[data-s]")];if(!tiles.length)return;const key=t=>t.dataset.sv?"s"+t.dataset.sv:"b"+t.dataset.s;
+ const j=await api(`/reacts?keys=${tiles.map(key).join(",")}`);if(!j.reacts)return;tiles.forEach(t=>{const r=j.reacts[key(t)];if(!r)return;const n=Object.values(r.c).reduce((a,b)=>a+b,0);if(!n)return;const top=Object.entries(r.c).sort((a,b)=>b[1]-a[1])[0][0];
+  const sm=t.querySelector("small");if(sm&&!t.querySelector(".rxn"))sm.insertAdjacentHTML("beforebegin",`<span class="rxn">${top} ${n}</span>`)})}
 // ---------- 🔴 new / unread posts ----------
 let READ=new Set(ls.get("read",[]));
 const isNew=k=>!READ.has(k);
@@ -765,20 +781,20 @@ const tonight=guard(()=>{V.innerHTML=`${backBtn()}<h1>Tonight</h1><p class="sub"
 const stories=guard(()=>{const draw=()=>{if(!$("stList"))return;const L=ls.get("stories",[]);
   $("stList").innerHTML=L.map(x=>`<button class="tile wide" data-sv="${x.id}" style="margin-bottom:12px;width:100%;${x.cover?`min-height:170px;background:linear-gradient(180deg,rgba(23,9,16,.15),rgba(23,9,16,.92)),url(${API}/img/${x.cover}) center/cover`:tileBg(x.mood)}"><i>${x.pro?"👑":MOODS[moodOf(x.mood)].emoji}</i><b>${esc(x.title)}${x.pro?'<span class="tag">Pro</span>':""}${isNew("s"+x.id)?'<span class="tag" style="background:#f43f7a;color:#fff">New</span>':""}${x.slides?'<span class="tag g">🖼 Illustrated</span>':""}</b><small>${esc(x.teaser)}…</small></button>`).join("")+
   C.stories.map(([h,t],i)=>`<button class="tile wide" data-s="${i}" style="margin-bottom:12px;width:100%;${tileBg(BUILTIN_MOOD[i])}"><i>${MOODS[BUILTIN_MOOD[i]||"wine"].emoji}</i><b>${esc(h)}</b><small>${esc(t.slice(0,90))}…</small></button>`).join("");
-  $("stList").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>go(story,+b.dataset.s));$("stList").querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>go(storyS,+b.dataset.sv))};
+  $("stList").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>go(story,+b.dataset.s));$("stList").querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>go(storyS,+b.dataset.sv));listRx()};
  V.innerHTML=`${backBtn()}<h1>Stories</h1><p class="sub">Short romantic stories.</p><div id="stList"></div>`;wireBack();draw();
  api("/stories").then(j=>{if(j.stories){ls.set("stories",j.stories);draw()}})});
-const story=guard(i=>{const[h,t]=C.stories[i],mood=BUILTIN_MOOD[i]||"wine";setMood(mood);V.innerHTML=`${storyCover(h,Math.max(1,Math.round(t.split(/\s+/).length/200)),mood)}<div class="reader">${esc(t)}</div><div class="item" data-room="1" data-t="${esc(h+"\n\n"+t)}" style="margin-top:20px">${acts(h+"\n\n"+t,"Story",false)}</div>`;wireBack();wireCover(mood);wireRoom(V)});
+const story=guard(i=>{const[h,t]=C.stories[i],mood=BUILTIN_MOOD[i]||"wine";setMood(mood);V.innerHTML=`${storyCover(h,Math.max(1,Math.round(t.split(/\s+/).length/200)),mood)}<div class="reader">${esc(t)}</div>${reactBar("b"+i)}<div class="item" data-room="1" data-t="${esc(h+"\n\n"+t)}" style="margin-top:20px">${acts(h+"\n\n"+t,"Story",false)}</div>`;wireBack();wireCover(mood);wireRoom(V);wireRx()});
 const storyS=guard(async id=>{markRead(["s"+id]);const x=ls.get("stories",[]).find(s=>s.id===id)||{title:"Story",teaser:"",mins:1};
  const mood=moodOf(x.mood);setMood(mood);V.innerHTML=`${storyCover(x.title,x.mins,mood,x.pro?' · <span class="tag">Pro</span>':"",x.cover?`${API}/img/${x.cover}`:"")}<div id="sBody"><p class="note">Opening…</p></div>`;wireBack();wireCover(mood);
  const j=await api("/story/"+id+"?uid="+uid);const e=$("sBody");if(!e||!unlocked)return;
  if(j.body){const t=j.title+"\n\n"+j.body,act=`<div class="item" data-room="1" data-t="${esc(t)}" style="margin-top:20px">${acts(t,"Story",false)}</div>`;
-  const asText=()=>{e.innerHTML=`<div class="reader">${esc(j.body)}</div>${act}${j.slides&&j.slides.length?'<button class="btn" id="asSl" style="width:100%;margin-top:10px">🖼 Back to illustrated slides</button>':""}`;wireRoom(V);if($("asSl"))$("asSl").onclick=asSlides};
+  const asText=()=>{e.innerHTML=`<div class="reader">${esc(j.body)}</div>${reactBar("s"+id)}${act}${j.slides&&j.slides.length?'<button class="btn" id="asSl" style="width:100%;margin-top:10px">🖼 Back to illustrated slides</button>':""}`;wireRoom(V);wireRx();if($("asSl"))$("asSl").onclick=asSlides};
   const asSlides=()=>{const S=j.slides,n=S.length,sz=t=>{const w=t.split(/\s+/).length;return w<25?"s1":w<=45?"s2":w<=70?"s3":"s4"};
    e.innerHTML=`<div class="slides" id="sl">${S.map((x,i)=>`<div class="slide ov" style="${x.img?`background-image:url(${API}/img/${x.img})`:""}"><span class="sn">${i+1} / ${n}</span><div class="stxt ${sz(x.text)}">${esc(x.text)}</div></div>`).join("")}<div class="slide ov end" style="justify-content:center;align-items:center;text-align:center"><div style="position:relative"><div style="font-size:46px">❤️</div><h2>The end</h2><p class="note">Loved it? Save it or share the slides.</p></div></div></div>
    <div class="snav"><button id="sPrev" aria-label="Previous">‹</button><b id="sCnt">1 / ${n+1}</b><button id="sNext" aria-label="Next">›</button></div>
-   <button class="btn gold" id="shSl" style="width:100%">💌 Share these slides</button>${act}<button class="btn" id="asTx" style="width:100%;margin-top:10px">📄 Read as plain text</button>`;
-   wireRoom(V);const sl=$("sl"),w=()=>sl.clientWidth+12,idx=()=>Math.round(sl.scrollLeft/w());
+   ${reactBar("s"+id)}<button class="btn gold" id="shSl" style="width:100%">💌 Share these slides</button>${act}<button class="btn" id="asTx" style="width:100%;margin-top:10px">📄 Read as plain text</button>`;
+   wireRoom(V);wireRx();const sl=$("sl"),w=()=>sl.clientWidth+12,idx=()=>Math.round(sl.scrollLeft/w());
    sl.onscroll=()=>{$("sCnt").textContent=`${idx()+1} / ${n+1}`};$("sPrev").onclick=()=>sl.scrollTo({left:(idx()-1)*w(),behavior:"smooth"});$("sNext").onclick=()=>sl.scrollTo({left:(idx()+1)*w(),behavior:"smooth"});$("asTx").onclick=asText;
    $("shSl").onclick=()=>shareSlides(j.title,S)};
   (j.slides&&j.slides.length?asSlides:asText)();return}
@@ -835,7 +851,7 @@ async function admin(sec){sec=sec||"items";if(stack.length&&stack[stack.length-1
    $("agOut").innerHTML=`<div class="code">${esc(r.code)}</div><div class="item" data-t="${esc(t)}" style="padding:0;border:0;background:none">${acts(t,"Gift code")}</div>`;wireActs($("agOut"))}}
  if(sec==="stats"){const j=await A("/admin/stats");if(j.error)return B.innerHTML=`<p class="note">${esc(j.error)}</p>`;
   const t=(n,l)=>`<div class="stat"><b>${n}</b><small>${l}</small></div>`;
-  B.innerHTML=`<div class="stats">${t(j.usersToday,"People today")}${t(j.users7,"People, last 7 days")}${t(j.usersAll,"People, all time")}${t(j.proActive,"Pro members now")}${t(j.sales30,"Sales, last 30 days")}${t(naira(j.revenue30),"Income, last 30 days")}${t(naira(j.revenueAll),"Income, all time")}${t(j.lettersToday,"AI letters today")}${t(j.stories,"Your live stories")}${t(j.items||0,"Your posted items")}${t(j.push?"On ✓":"Off","🔔 Alerts")}</div><p class="note" style="margin-top:12px">Paystack takes its fee from each payment. See exact payouts in your Paystack dashboard.</p>`}}
+  B.innerHTML=`<div class="stats">${t(j.usersToday,"People today")}${t(j.users7,"People, last 7 days")}${t(j.usersAll,"People, all time")}${t(j.proActive,"Pro members now")}${t(j.sales30,"Sales, last 30 days")}${t(naira(j.revenue30),"Income, last 30 days")}${t(naira(j.revenueAll),"Income, all time")}${t(j.lettersToday,"AI letters today")}${t(j.stories,"Your live stories")}${t(j.items||0,"Your posted items")}${t(j.push?"On ✓":"Off","🔔 Alerts")}${t(j.reacts||0,"❤️ Story reactions")}</div><p class="note" style="margin-top:12px">Paystack takes its fee from each payment. See exact payouts in your Paystack dashboard.</p>`}}
 const ASECS=[["notes","💬 Love notes"],["dates","🕯️ Date nights"],["talk","🃏 Talk cards"],["special","🎉 Special days"],["tease","😉 Tease (Room 18)"],["tonight","🌙 Tonight (Room 18)"],["learn","💡 Learn (Room 18)"],["deep","💞 Deeper talk (Room 18)"]];
 const ATITLE={dates:"Idea name",tonight:"Idea name",learn:"Tip title"};
 function itemEdit(x){x={pro:0,live:1,title:"",text:"",cat:"",...x};const sn=(ASECS.find(s=>s[0]===x.sec)||["",""])[1],cats=[...new Set([...Object.keys(C.special),...exOf("special").map(i=>i.cat).filter(Boolean)])];
