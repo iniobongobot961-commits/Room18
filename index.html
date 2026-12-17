@@ -489,8 +489,8 @@ function rdSheet(){const {box,close}=openSheet("");const draw=()=>{box.innerHTML
 let AC=null,SND=null;
 function stopSound(){if(SND){try{SND.stop()}catch(e){}SND=null}const b=$("rdSnd");if(b)b.classList.remove("on")}
 function noiseBuf(brown){const n=AC.sampleRate*3,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);let last=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;if(brown){last=(last+.02*w)/1.02;d[i]=last*3.5}else d[i]=w}return b}
-function playSound(kinds){kinds=[].concat(kinds);stopSound();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return toast("Sound isn't supported on this phone")}if(AC.state==="suspended")AC.resume();
- const out=AC.createGain();out.gain.value=0;out.gain.linearRampToValueAtTime(1,AC.currentTime+2.5);out.connect(AC.destination);const nodes=[],timers=[],has=k=>kinds.includes(k);
+function playSound(kinds,dest){kinds=[].concat(kinds);stopSound();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return toast("Sound isn't supported on this phone")}if(AC.state==="suspended")AC.resume();
+ const out=AC.createGain();out.gain.value=0;out.gain.setValueAtTime(0,AC.currentTime);out.gain.linearRampToValueAtTime(1,AC.currentTime+2.5);out.connect(dest||AC.destination);const nodes=[],timers=[],has=k=>kinds.includes(k);
  const src=(brown,f,type,q,vol)=>{const s=AC.createBufferSource();s.buffer=noiseBuf(brown);s.loop=true;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q||.7;const g=AC.createGain();g.gain.value=vol;s.connect(fl).connect(g).connect(out);s.start();nodes.push(s);return{fl,g}};
  const blip=(f,dur,vol,type="sine")=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(vol,AC.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+dur);o.connect(g).connect(out);o.start();o.stop(AC.currentTime+dur+.05)};
  if(has("rain")){src(false,1400,"bandpass",.6,.22);src(true,500,"lowpass",.7,.25);timers.push(setInterval(()=>{if(Math.random()<.5)blip(2500+Math.random()*2500,.04,.03,"triangle")},90))}
@@ -544,6 +544,73 @@ async function wireRx(root){const el=(root||V).querySelector(".rx");if(!el)retur
 async function listRx(){const tiles=[...V.querySelectorAll("[data-sv],[data-s]")];if(!tiles.length)return;const key=t=>t.dataset.sv?"s"+t.dataset.sv:"b"+t.dataset.s;
  const j=await api(`/reacts?keys=${tiles.map(key).join(",")}`);if(!j.reacts)return;tiles.forEach(t=>{const r=j.reacts[key(t)];if(!r)return;const n=Object.values(r.c).reduce((a,b)=>a+b,0);if(!n)return;const top=Object.entries(r.c).sort((a,b)=>b[1]-a[1])[0][0];
   const sm=t.querySelector("small");if(sm&&!t.querySelector(".rxn"))sm.insertAdjacentHTML("beforebegin",`<span class="rxn">${top} ${n}</span>`)})}
+// ---------- 🔗 share a link that opens the story in ROOM 18, and 🎬 share as a video (effects + sound) ----------
+const storyLink=k=>location.origin+location.pathname+"?open="+k;
+function shareRow(){return `<div class="row" style="margin-top:12px"><button class="btn" id="shVid">🎬 Share as video</button><button class="btn" id="shLink">🔗 Share link</button></div>`}
+function wireShare(k,title,body,mood,pro){const L=$("shLink"),Vd=$("shVid");
+ if(L)L.onclick=async()=>{const url=storyLink(k),text=`📖 "${title}"${pro?" (a 👑 Pro story)":""}\nA story is waiting for you in ROOM 18 🔒`;
+  if(navigator.share){try{await navigator.share({title:"ROOM 18",text,url});return}catch(e){if(e&&e.name==="AbortError")return}}
+  const {box,close}=openSheet(`<h2 style="margin-top:0">🔗 Share link</h2><p class="note">Anyone who taps it opens this story in ROOM 18.</p><div class="code" style="font-size:13px;letter-spacing:0;user-select:all">${esc(url)}</div><button class="btn gold" id="lkWa" style="width:100%">Send on WhatsApp</button><button class="btn" id="lkCp" style="width:100%;margin-top:10px">Copy link</button>`);
+  $("lkWa").onclick=()=>wa(text+"\n"+url);$("lkCp").onclick=()=>{copy(url);close()}};
+ if(Vd)Vd.onclick=()=>makeVideo(title,body,mood)}
+function excerptOf(body,max=70){const w=String(body).replace(/\s+/g," ").trim().split(" ");if(w.length<=max)return w.join(" ");let s=w.slice(0,max).join(" ");const e=Math.max(s.lastIndexOf(". "),s.lastIndexOf("? "),s.lastIndexOf("! "),s.lastIndexOf('." '));if(e>s.length*.5)s=s.slice(0,e+1);return s+" …"}
+async function makeVideo(title,body,mood){
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return toast("Your phone can't record videos here. Try Chrome.");
+ const W=720,H=1280,M=MOODS[mood],P=M.pal,light=mood==="letter",snd=ls.get("snd","both"),kinds=snd==="mood"?[M.snd]:snd==="piano"?["piano"]:[M.snd,"piano"];
+ const {box,close}=openSheet(`<h2 style="margin-top:0">🎬 Your video</h2><canvas id="vc" width="${W}" height="${H}" style="width:62%;display:block;margin:0 auto;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.5)"></canvas>
+  <p class="note" id="vMsg" style="text-align:center">🔴 Recording… keep this screen open</p><button class="btn gold" id="vShare" style="width:100%" disabled>Recording…</button><button class="btn" id="vSave" style="width:100%;margin-top:10px" disabled>Save to phone</button>`);
+ const cv=$("vc"),c=cv.getContext("2d");
+ try{await Promise.all([`700 60px "${P.tf}"`,'500 40px "Lora"','600 30px Poppins','700 60px "Playfair Display"'].map(f=>document.fonts.load(f)))}catch(e){}
+ // text layout
+ const m=70,tw=W-m*2,ex=excerptOf(body),lines=[];c.font=`500 38px "Lora",Georgia,serif`;{let line="";for(const w of ex.split(" ")){const t=line?line+" "+w:w;if(c.measureText(t).width>tw&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line)}
+ let tpx=64,tl=[];const wrapT=()=>{c.font=`700 ${tpx}px "${P.tf}","Playfair Display",serif`;tl=[];let line="";for(const w of title.split(" ")){const t=line?line+" "+w:w;if(c.measureText(t).width>tw&&line){tl.push(line);line=w}else line=t}if(line)tl.push(line)};wrapT();while(tl.length>3&&tpx>40){tpx-=6;wrapT()}
+ const T0=2.4,STEP=.95,END=T0+lines.length*STEP+1.2,D=Math.min(36,END+4.5);
+ // particles
+ const R=(a,b)=>a+Math.random()*(b-a),parts=[];const N={stars:90,rain:140,petals:26,embers:34,mist:18,dust:34}[M.fx]||30;
+ for(let i=0;i<N;i++)parts.push({x:R(0,W),y:R(0,H),s:R(.6,1.6),v:R(.5,1.5),p:R(0,6.3),r:R(0,6.3)});
+ const fog=[0,1,2,3].map(i=>({x:R(-200,W),y:R(100,H-100),v:R(8,20)}));
+ // sound into the video
+ const stream=cv.captureStream(30);let dest=null;
+ try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();await AC.resume();dest=AC.createMediaStreamDestination();playSound(kinds,dest);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){}
+ const mime=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||"";
+ const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:4e6}:{videoBitsPerSecond:4e6}),chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ let stopped=false,start=0,last=0;
+ const draw=t=>{const dt=Math.min(.05,t-last);last=t;
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,P.g[0]);g.addColorStop(.55,P.g[1]);g.addColorStop(1,P.g[2]);c.fillStyle=g;c.fillRect(0,0,W,H);
+  if(light){c.fillStyle="rgba(120,90,50,.035)";for(let y=0;y<H;y+=5)c.fillRect(0,y,W,2)}
+  // effect
+  for(const q of parts){
+   if(M.fx==="stars"){c.globalAlpha=.25+.75*Math.abs(Math.sin(t*q.v+q.p));c.fillStyle="#fff";c.beginPath();c.arc(q.x,q.y,1.3*q.s,0,7);c.fill()}
+   if(M.fx==="rain"){q.y+=1400*q.v*dt;q.x-=120*dt;if(q.y>H){q.y=-60;q.x=R(0,W+100)}c.globalAlpha=.18+.25*q.s/1.6;c.strokeStyle="#cfe8f2";c.lineWidth=1.6;c.beginPath();c.moveTo(q.x,q.y);c.lineTo(q.x-8,q.y+52*q.s);c.stroke()}
+   if(M.fx==="petals"){q.y+=90*q.v*dt;q.x+=Math.sin(t+q.p)*30*dt;q.r+=dt*q.v;if(q.y>H+20){q.y=-20;q.x=R(0,W)}c.globalAlpha=.75;c.save();c.translate(q.x,q.y);c.rotate(q.r);c.fillStyle="#e85d8c";c.beginPath();c.ellipse(0,0,11*q.s,7*q.s,0,0,7);c.fill();c.restore()}
+   if(M.fx==="embers"||M.fx==="mist"){q.y-=60*q.v*dt;q.x+=Math.sin(t*.8+q.p)*12*dt;if(q.y<-10){q.y=H+10;q.x=R(0,W)}c.globalAlpha=.55+.4*Math.sin(t*3+q.p);c.fillStyle="#ffb347";c.shadowColor="rgba(255,150,60,.9)";c.shadowBlur=12;c.beginPath();c.arc(q.x,q.y,2.2*q.s,0,7);c.fill();c.shadowBlur=0}
+   if(M.fx==="dust"){q.x+=Math.sin(t*.4+q.p)*8*dt;q.y-=6*dt;if(q.y<0)q.y=H;c.globalAlpha=.35;c.fillStyle="#a06e3c";c.beginPath();c.arc(q.x,q.y,1.6*q.s,0,7);c.fill()}}
+  if(M.fx==="mist")for(const f of fog){f.x+=f.v*dt;if(f.x>W+300)f.x=-500;const rg=c.createRadialGradient(f.x,f.y,10,f.x,f.y,380);rg.addColorStop(0,"rgba(225,215,205,.16)");rg.addColorStop(1,"rgba(225,215,205,0)");c.globalAlpha=1;c.fillStyle=rg;c.fillRect(f.x-400,f.y-400,800,800)}
+  c.globalAlpha=1;
+  // title
+  const a1=Math.min(1,t/1.2);c.globalAlpha=a1;c.textAlign="center";c.textBaseline="top";c.font='64px "Apple Color Emoji","Noto Color Emoji",sans-serif';c.fillText(M.emoji,W/2,120-(1-a1)*20);
+  c.fillStyle=P.acc;c.font=`700 ${tpx}px "${P.tf}","Playfair Display",serif`;let y=215;for(const l of tl){c.fillText(l,W/2,y);y+=tpx*1.18}
+  c.fillStyle=P.sub;c.font='600 22px Poppins,sans-serif';try{c.letterSpacing="5px"}catch(e){}c.fillText("ROOM 18  ·  "+M.name.toUpperCase(),W/2,y+14);try{c.letterSpacing="0px"}catch(e){}
+  // story lines, one by one
+  let ly=Math.max(y+90,Math.min(H-170-lines.length*57,(H-lines.length*57)/2+70));c.textAlign="left";c.font=`500 38px "Lora",Georgia,serif`;
+  lines.forEach((l,i)=>{const k=Math.max(0,Math.min(1,(t-T0-i*STEP)/.7));if(!k)return;c.globalAlpha=k;c.fillStyle=P.ink;if(!light){c.shadowColor="rgba(0,0,0,.6)";c.shadowBlur=8}c.fillText(l,m,ly+i*57+(1-k)*12);c.shadowBlur=0});
+  // end card
+  const e=Math.max(0,Math.min(1,(t-END)/1));if(e){c.globalAlpha=e*.8;c.fillStyle=light?"#f4e9d6":"#0a0508";c.fillRect(0,0,W,H);c.globalAlpha=e;c.textAlign="center";
+   c.fillStyle=P.sub;c.font='500 30px Poppins,sans-serif';c.fillText("Read the full story in",W/2,H/2-150);
+   c.fillStyle=P.acc;c.font='700 92px "Playfair Display",serif';try{c.letterSpacing="12px"}catch(x){}c.fillText("ROOM 18",W/2+6,H/2-95);try{c.letterSpacing="0px"}catch(x){}
+   c.fillStyle=P.hi;c.font='40px "Segoe UI Symbol","Noto Color Emoji",sans-serif';c.fillText("♥",W/2,H/2+20);c.fillStyle=P.sub;c.font='500 24px Poppins,sans-serif';c.fillText(location.host,W/2,H/2+85);c.fillText("by IniArt™ · love & romance",W/2,H/2+125)}
+  c.globalAlpha=1};
+ const finish=()=>{if(stopped)return;stopped=true;try{rec.stop()}catch(e){}stopSound();try{stream.getTracks().forEach(t=>t.stop())}catch(e){}};
+ rec.onstop=()=>{if(!document.body.contains(cv))return;const type=(rec.mimeType||mime||"video/webm").split(";")[0],ext=type.includes("mp4")?"mp4":"webm",
+   file=new File([new Blob(chunks,{type})],`room18-${title.toLowerCase().replace(/\W+/g,"-").slice(0,30)}.${ext}`,{type});
+  $("vMsg").textContent=`✓ Ready · ${Math.round(D)} seconds${ext==="webm"||!/avc1|h264/i.test(rec.mimeType||mime)?" · if WhatsApp refuses it, tap Save, then share from your gallery":""}`;
+  const bS=$("vShare"),bV=$("vSave");bS.disabled=bV.disabled=false;bS.textContent="Share video";
+  bS.onclick=()=>{if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(()=>{});else{saveVid();toast("Saved. Share it from your gallery.")}};
+  const saveVid=()=>{const u=URL.createObjectURL(file),a=document.createElement("a");a.href=u;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);toast("Video saved")};bV.onclick=saveVid};
+ rec.start(500);
+ const loop=now=>{if(!document.body.contains(cv)){finish();return}if(!start)start=now;const t=(now-start)/1000;draw(t);const left=Math.ceil(D-t);const msg=$("vMsg");if(msg&&!stopped)msg.textContent=`🔴 Recording… ${Math.max(0,left)}s · keep this screen open`;if(t>=D){finish();return}requestAnimationFrame(loop)};
+ requestAnimationFrame(loop)}
+
 // ---------- 🔴 new / unread posts ----------
 let READ=new Set(ls.get("read",[]));
 const isNew=k=>!READ.has(k);
@@ -553,10 +620,10 @@ function dots(){const unI=sec=>EXI.some(x=>x.sec===sec&&isNew("i"+x.id)),unS=()=
  const roomNew=unS()||ROOM_SECS.some(unI);document.querySelector('nav [data-tab="room"]').classList.toggle("dot",roomNew);document.querySelector('nav [data-tab="lounge"]').classList.toggle("dot",LOUNGE_SECS.some(unI)&&tab!=="lounge");
  V.querySelectorAll(".tile[data-go]").forEach(t=>{const g=t.dataset.go;t.classList.toggle("dot",g==="stories"?unS():unI(g))})}
 // a notification link: ?open=s12 (story) or ?open=i5 (posted item)
-let PENDING=(new URLSearchParams(location.search).get("open")||"").match(/^[si]\d+$/)?new URLSearchParams(location.search).get("open"):"";
+let PENDING=(new URLSearchParams(location.search).get("open")||"").match(/^[sib]\d+$/)?new URLSearchParams(location.search).get("open"):"";
 if(PENDING)history.replaceState(history.state,"",location.pathname);
 function openPending(){if(!PENDING)return;const k=PENDING,id=+k.slice(1);
- if(k[0]==="s"){if(tab!=="room"){setTab("room");if(!unlocked)return}if(!unlocked)return;PENDING="";go(storyS,id);return}
+ if(k[0]==="s"||k[0]==="b"){if(tab!=="room"){setTab("room");if(!unlocked)return}if(!unlocked)return;PENDING="";if(k[0]==="b"){if(C.stories[id])go(story,id)}else go(storyS,id);return}
  const x=EXI.find(i=>i.id===id);if(!x)return;const F={notes,dates,talk,special,tease,tonight,learn,deep}[x.sec];if(!F){PENDING="";return}
  if(LOUNGE_SECS.includes(x.sec)){PENDING="";if(tab!=="lounge")setTab("lounge");go(F,x.sec==="special"?x.cat:undefined);return}
  if(tab!=="room"){setTab("room");if(!unlocked)return}if(!unlocked)return;PENDING="";go(F)}
@@ -784,17 +851,17 @@ const stories=guard(()=>{const draw=()=>{if(!$("stList"))return;const L=ls.get("
   $("stList").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>go(story,+b.dataset.s));$("stList").querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>go(storyS,+b.dataset.sv));listRx()};
  V.innerHTML=`${backBtn()}<h1>Stories</h1><p class="sub">Short romantic stories.</p><div id="stList"></div>`;wireBack();draw();
  api("/stories").then(j=>{if(j.stories){ls.set("stories",j.stories);draw()}})});
-const story=guard(i=>{const[h,t]=C.stories[i],mood=BUILTIN_MOOD[i]||"wine";setMood(mood);V.innerHTML=`${storyCover(h,Math.max(1,Math.round(t.split(/\s+/).length/200)),mood)}<div class="reader">${esc(t)}</div>${reactBar("b"+i)}<div class="item" data-room="1" data-t="${esc(h+"\n\n"+t)}" style="margin-top:20px">${acts(h+"\n\n"+t,"Story",false)}</div>`;wireBack();wireCover(mood);wireRoom(V);wireRx()});
+const story=guard(i=>{const[h,t]=C.stories[i],mood=BUILTIN_MOOD[i]||"wine";setMood(mood);V.innerHTML=`${storyCover(h,Math.max(1,Math.round(t.split(/\s+/).length/200)),mood)}<div class="reader">${esc(t)}</div>${reactBar("b"+i)}${shareRow()}<div class="item" data-room="1" data-t="${esc(h+"\n\n"+t)}" style="margin-top:20px">${acts(h+"\n\n"+t,"Story",false)}</div>`;wireBack();wireCover(mood);wireRoom(V);wireRx();wireShare("b"+i,h,t,mood,false)});
 const storyS=guard(async id=>{markRead(["s"+id]);const x=ls.get("stories",[]).find(s=>s.id===id)||{title:"Story",teaser:"",mins:1};
  const mood=moodOf(x.mood);setMood(mood);V.innerHTML=`${storyCover(x.title,x.mins,mood,x.pro?' · <span class="tag">Pro</span>':"",x.cover?`${API}/img/${x.cover}`:"")}<div id="sBody"><p class="note">Opening…</p></div>`;wireBack();wireCover(mood);
  const j=await api("/story/"+id+"?uid="+uid);const e=$("sBody");if(!e||!unlocked)return;
  if(j.body){const t=j.title+"\n\n"+j.body,act=`<div class="item" data-room="1" data-t="${esc(t)}" style="margin-top:20px">${acts(t,"Story",false)}</div>`;
-  const asText=()=>{e.innerHTML=`<div class="reader">${esc(j.body)}</div>${reactBar("s"+id)}${act}${j.slides&&j.slides.length?'<button class="btn" id="asSl" style="width:100%;margin-top:10px">🖼 Back to illustrated slides</button>':""}`;wireRoom(V);wireRx();if($("asSl"))$("asSl").onclick=asSlides};
+  const asText=()=>{e.innerHTML=`<div class="reader">${esc(j.body)}</div>${reactBar("s"+id)}${shareRow()}${act}${j.slides&&j.slides.length?'<button class="btn" id="asSl" style="width:100%;margin-top:10px">🖼 Back to illustrated slides</button>':""}`;wireRoom(V);wireRx();wireShare("s"+id,j.title,j.body,mood,j.pro);if($("asSl"))$("asSl").onclick=asSlides};
   const asSlides=()=>{const S=j.slides,n=S.length,sz=t=>{const w=t.split(/\s+/).length;return w<25?"s1":w<=45?"s2":w<=70?"s3":"s4"};
    e.innerHTML=`<div class="slides" id="sl">${S.map((x,i)=>`<div class="slide ov" style="${x.img?`background-image:url(${API}/img/${x.img})`:""}"><span class="sn">${i+1} / ${n}</span><div class="stxt ${sz(x.text)}">${esc(x.text)}</div></div>`).join("")}<div class="slide ov end" style="justify-content:center;align-items:center;text-align:center"><div style="position:relative"><div style="font-size:46px">❤️</div><h2>The end</h2><p class="note">Loved it? Save it or share the slides.</p></div></div></div>
    <div class="snav"><button id="sPrev" aria-label="Previous">‹</button><b id="sCnt">1 / ${n+1}</b><button id="sNext" aria-label="Next">›</button></div>
-   ${reactBar("s"+id)}<button class="btn gold" id="shSl" style="width:100%">💌 Share these slides</button>${act}<button class="btn" id="asTx" style="width:100%;margin-top:10px">📄 Read as plain text</button>`;
-   wireRoom(V);wireRx();const sl=$("sl"),w=()=>sl.clientWidth+12,idx=()=>Math.round(sl.scrollLeft/w());
+   ${reactBar("s"+id)}<button class="btn gold" id="shSl" style="width:100%">💌 Share these slides</button>${shareRow()}${act}<button class="btn" id="asTx" style="width:100%;margin-top:10px">📄 Read as plain text</button>`;
+   wireRoom(V);wireRx();wireShare("s"+id,j.title,j.body,mood,j.pro);const sl=$("sl"),w=()=>sl.clientWidth+12,idx=()=>Math.round(sl.scrollLeft/w());
    sl.onscroll=()=>{$("sCnt").textContent=`${idx()+1} / ${n+1}`};$("sPrev").onclick=()=>sl.scrollTo({left:(idx()-1)*w(),behavior:"smooth"});$("sNext").onclick=()=>sl.scrollTo({left:(idx()+1)*w(),behavior:"smooth"});$("asTx").onclick=asText;
    $("shSl").onclick=()=>shareSlides(j.title,S)};
   (j.slides&&j.slides.length?asSlides:asText)();return}
