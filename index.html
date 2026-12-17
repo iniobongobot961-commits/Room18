@@ -47,6 +47,14 @@ h1{font:700 26px/1.2 "Playfair Display",serif;margin:14px 0 4px}h2{font:700 21px
 .item.unread{border-color:var(--gold);box-shadow:0 0 0 1px rgba(229,192,123,.35)}.item.unread::before{content:"NEW";display:inline-block;font:700 10px Poppins;letter-spacing:1px;background:#f43f7a;color:#fff;padding:2px 8px;border-radius:999px;margin-bottom:8px}
 #view .reader{font-family:var(--rf,"Playfair Display"),serif}#view{position:relative;z-index:1}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.vo{position:fixed;left:8px;right:8px;bottom:calc(74px + env(safe-area-inset-bottom));max-width:544px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:18px;background:rgba(44,20,34,.97);border:1px solid #5a2c44;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:6;color:#fbeff4}
+.vo .vp{width:44px;height:44px;flex:none;border-radius:50%;background:var(--gold);color:#2a1220;font-size:17px;font-weight:700;display:grid;place-items:center}
+.vo .vi{flex:1;min-width:0}.vo .vi b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vo .vi small{font-size:11px;color:#d9b8c8}.vo input[type=range]{width:100%;margin:3px 0 0;accent-color:var(--gold);height:16px;padding:0;background:none;border:0}
+.vo .vb{flex:none;min-width:34px;height:34px;border-radius:12px;font-size:13px;font-weight:700;color:#fbeff4;background:#3a1a2c}.vo .vb.off{opacity:.45}
+body.vo-on #view{padding-bottom:170px}
+.act.listen{background:var(--gold);color:#2a1220;border-color:transparent;font-weight:700}
+.vbox .prog{margin:10px 0}
 #fx i{position:absolute;display:block}#fx .st{border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite alternate}@keyframes tw{from{opacity:.1}to{opacity:.9}}
 #fx .mi{left:-60%;width:120%;height:45%;border-radius:50%;background:radial-gradient(closest-side,rgba(220,210,200,.10),transparent);filter:blur(10px);animation:drift 36s linear infinite alternate}@keyframes drift{from{transform:translateX(-10%)}to{transform:translateX(60%)}}
 #fx .em{bottom:-10px;width:4px;height:4px;border-radius:50%;background:#ffb347;box-shadow:0 0 8px 2px rgba(255,150,60,.55);animation:rise 12s linear infinite}@keyframes rise{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}100%{transform:translate(30px,-105vh);opacity:0}}
@@ -452,7 +460,7 @@ const exOf=(sec,cat)=>EXI.filter(x=>x.sec===sec&&(cat==null||x.cat===cat));
 function exH(sec,kind,room,cat){return exOf(sec,cat).map(x=>x.locked?`<div class="item"><h3>👑 ${esc(x.title||"Pro "+kind.toLowerCase())}</h3><p class="note" style="margin:0 0 10px">For Pro members. ✨</p><button class="act" data-seepro>See Pro</button></div>`:((room?ritem:item)(x.text,kind,x.title||undefined)).replace('<div class="item"',isNew("i"+x.id)?'<div class="item unread"':'<div class="item"')).join("")}
 const deck=sec=>[...exOf(sec).filter(x=>!x.locked).map(x=>x.text),...C[sec]];
 document.addEventListener("click",e=>{if(e.target.closest("[data-seepro]"))proSheet()});
-async function refreshItems(){const [j,st]=await Promise.all([api("/items?uid="+uid),api("/stories")]);if(st.stories)ls.set("stories",st.stories);if(!j.items)return;
+async function refreshItems(){const [j,st]=await Promise.all([api("/items?uid="+uid),api("/stories")]);if(st.stories){ls.set("stories",st.stories);ls.set("voices",st.voices||{})}if(!j.items)return;
  if(!ls.get("readInit",0)){ls.set("readInit",1);[...j.items.map(x=>"i"+x.id),...(st.stories||[]).map(x=>"s"+x.id)].forEach(k=>READ.add(k));ls.set("read",[...READ])}
  setTimeout(()=>{dots();openPending()},30);const nw=JSON.stringify(j.items);if(nw===JSON.stringify(EXI))return;EXI=j.items;ls.set("items",EXI);
  const top=stack[stack.length-1];if(top&&[notes,dates,talk,special,tease,tonight,learn,deep].includes(top[0])&&(top[0]!==tease&&top[0]!==tonight&&top[0]!==learn&&top[0]!==deep||unlocked)){const y=scrollY;top[0](top[1]);scrollTo(0,y)}}
@@ -489,8 +497,8 @@ function rdSheet(){const {box,close}=openSheet("");const draw=()=>{box.innerHTML
 let AC=null,SND=null;
 function stopSound(){if(SND){try{SND.stop()}catch(e){}SND=null}const b=$("rdSnd");if(b)b.classList.remove("on")}
 function noiseBuf(brown){const n=AC.sampleRate*3,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);let last=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;if(brown){last=(last+.02*w)/1.02;d[i]=last*3.5}else d[i]=w}return b}
-function playSound(kinds,dest){kinds=[].concat(kinds);stopSound();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return toast("Sound isn't supported on this phone")}if(AC.state==="suspended")AC.resume();
- const out=AC.createGain();out.gain.value=0;out.gain.setValueAtTime(0,AC.currentTime);out.gain.linearRampToValueAtTime(1,AC.currentTime+2.5);out.connect(dest||AC.destination);const nodes=[],timers=[],has=k=>kinds.includes(k);
+function playSound(kinds,dest,lv=1){kinds=[].concat(kinds);stopSound();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return toast("Sound isn't supported on this phone")}if(AC.state==="suspended")AC.resume();
+ const out=AC.createGain();out.gain.value=0;out.gain.setValueAtTime(0,AC.currentTime);out.gain.linearRampToValueAtTime(lv,AC.currentTime+2.5);out.connect(dest||AC.destination);const nodes=[],timers=[],has=k=>kinds.includes(k);
  const src=(brown,f,type,q,vol)=>{const s=AC.createBufferSource();s.buffer=noiseBuf(brown);s.loop=true;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q||.7;const g=AC.createGain();g.gain.value=vol;s.connect(fl).connect(g).connect(out);s.start();nodes.push(s);return{fl,g}};
  const blip=(f,dur,vol,type="sine")=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(vol,AC.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+dur);o.connect(g).connect(out);o.start();o.stop(AC.currentTime+dur+.05)};
  if(has("rain")){src(false,1400,"bandpass",.6,.22);src(true,500,"lowpass",.7,.25);timers.push(setInterval(()=>{if(Math.random()<.5)blip(2500+Math.random()*2500,.04,.03,"triangle")},90))}
@@ -846,14 +854,14 @@ const guard=f=>a=>{if(!unlocked)return room();f(a)};
 const tease=guard(()=>{V.innerHTML=`${backBtn()}<h1>Tease</h1><p class="sub">Send one and watch them smile.</p>${exH("tease","Tease",true)}${C.tease.map(t=>ritem(t,"Tease")).join("")}`;wireBack();wireRoom(V)});
 const tonight=guard(()=>{V.innerHTML=`${backBtn()}<h1>Tonight</h1><p class="sub">Simple ideas to make the evening about the two of you.</p>${exH("tonight","Tonight",true)}${C.tonight.map(([h,t])=>ritem(t,"Tonight",h)).join("")}`;wireBack();wireRoom(V)});
 const stories=guard(()=>{const draw=()=>{if(!$("stList"))return;const L=ls.get("stories",[]);
-  $("stList").innerHTML=L.map(x=>`<button class="tile wide" data-sv="${x.id}" style="margin-bottom:12px;width:100%;${x.cover?`min-height:170px;background:linear-gradient(180deg,rgba(23,9,16,.15),rgba(23,9,16,.92)),url(${API}/img/${x.cover}) center/cover`:tileBg(x.mood)}"><i>${x.pro?"👑":MOODS[moodOf(x.mood)].emoji}</i><b>${esc(x.title)}${x.pro?'<span class="tag">Pro</span>':""}${isNew("s"+x.id)?'<span class="tag" style="background:#f43f7a;color:#fff">New</span>':""}${x.slides?'<span class="tag g">🖼 Illustrated</span>':""}</b><small>${esc(x.teaser)}…</small></button>`).join("")+
-  C.stories.map(([h,t],i)=>`<button class="tile wide" data-s="${i}" style="margin-bottom:12px;width:100%;${tileBg(BUILTIN_MOOD[i])}"><i>${MOODS[BUILTIN_MOOD[i]||"wine"].emoji}</i><b>${esc(h)}</b><small>${esc(t.slice(0,90))}…</small></button>`).join("");
+  $("stList").innerHTML=L.map(x=>`<button class="tile wide" data-sv="${x.id}" style="margin-bottom:12px;width:100%;${x.cover?`min-height:170px;background:linear-gradient(180deg,rgba(23,9,16,.15),rgba(23,9,16,.92)),url(${API}/img/${x.cover}) center/cover`:tileBg(x.mood)}"><i>${x.pro?"👑":MOODS[moodOf(x.mood)].emoji}</i><b>${esc(x.title)}${x.pro?'<span class="tag">Pro</span>':""}${isNew("s"+x.id)?'<span class="tag" style="background:#f43f7a;color:#fff">New</span>':""}${x.slides?'<span class="tag g">🖼 Illustrated</span>':""}${VOX()["s"+x.id]?'<span class="tag g">🎧 Voice</span>':""}</b><small>${esc(x.teaser)}…</small></button>`).join("")+
+  C.stories.map(([h,t],i)=>`<button class="tile wide" data-s="${i}" style="margin-bottom:12px;width:100%;${tileBg(BUILTIN_MOOD[i])}"><i>${MOODS[BUILTIN_MOOD[i]||"wine"].emoji}</i><b>${esc(h)}${VOX()["b"+i]?'<span class="tag g">🎧 Voice</span>':""}</b><small>${esc(t.slice(0,90))}…</small></button>`).join("");
   $("stList").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>go(story,+b.dataset.s));$("stList").querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>go(storyS,+b.dataset.sv));listRx()};
  V.innerHTML=`${backBtn()}<h1>Stories</h1><p class="sub">Short romantic stories.</p><div id="stList"></div>`;wireBack();draw();
- api("/stories").then(j=>{if(j.stories){ls.set("stories",j.stories);draw()}})});
-const story=guard(i=>{const[h,t]=C.stories[i],mood=BUILTIN_MOOD[i]||"wine";setMood(mood);V.innerHTML=`${storyCover(h,Math.max(1,Math.round(t.split(/\s+/).length/200)),mood)}<div class="reader">${esc(t)}</div>${reactBar("b"+i)}${shareRow()}<div class="item" data-room="1" data-t="${esc(h+"\n\n"+t)}" style="margin-top:20px">${acts(h+"\n\n"+t,"Story",false)}</div>`;wireBack();wireCover(mood);wireRoom(V);wireRx();wireShare("b"+i,h,t,mood,false)});
+ api("/stories").then(j=>{if(j.stories){ls.set("stories",j.stories);ls.set("voices",j.voices||{});draw()}})});
+const story=guard(i=>{const[h,t]=C.stories[i],mood=BUILTIN_MOOD[i]||"wine";setMood(mood);V.innerHTML=`${storyCover(h,Math.max(1,Math.round(t.split(/\s+/).length/200)),mood)}<div class="reader">${esc(t)}</div>${reactBar("b"+i)}${shareRow()}<div class="item" data-room="1" data-t="${esc(h+"\n\n"+t)}" style="margin-top:20px">${acts(h+"\n\n"+t,"Story",false)}</div>`;wireBack();wireCover(mood);wireListen("b"+i,h,mood,false);wireRoom(V);wireRx();wireShare("b"+i,h,t,mood,false)});
 const storyS=guard(async id=>{markRead(["s"+id]);const x=ls.get("stories",[]).find(s=>s.id===id)||{title:"Story",teaser:"",mins:1};
- const mood=moodOf(x.mood);setMood(mood);V.innerHTML=`${storyCover(x.title,x.mins,mood,x.pro?' · <span class="tag">Pro</span>':"",x.cover?`${API}/img/${x.cover}`:"")}<div id="sBody"><p class="note">Opening…</p></div>`;wireBack();wireCover(mood);
+ const mood=moodOf(x.mood);setMood(mood);V.innerHTML=`${storyCover(x.title,x.mins,mood,x.pro?' · <span class="tag">Pro</span>':"",x.cover?`${API}/img/${x.cover}`:"")}<div id="sBody"><p class="note">Opening…</p></div>`;wireBack();wireCover(mood);wireListen("s"+id,x.title,mood,!!x.pro);
  const j=await api("/story/"+id+"?uid="+uid);const e=$("sBody");if(!e||!unlocked)return;
  if(j.body){const t=j.title+"\n\n"+j.body,act=`<div class="item" data-room="1" data-t="${esc(t)}" style="margin-top:20px">${acts(t,"Story",false)}</div>`;
   const asText=()=>{e.innerHTML=`<div class="reader">${esc(j.body)}</div>${reactBar("s"+id)}${shareRow()}${act}${j.slides&&j.slides.length?'<button class="btn" id="asSl" style="width:100%;margin-top:10px">🖼 Back to illustrated slides</button>':""}`;wireRoom(V);wireRx();wireShare("s"+id,j.title,j.body,mood,j.pro);if($("asSl"))$("asSl").onclick=asSlides};
@@ -889,6 +897,35 @@ $("setBtn").onclick=()=>{const s=document.createElement("div");s.className="shee
  $("sLock").onclick=()=>{unlocked=false;close();toast("Locked 🔒");if(tab==="room")setTimeout(()=>room(),50)};
  $("sPin").onclick=()=>{close();setTimeout(()=>{tab="room";document.querySelectorAll("nav [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab==="room"));
   if(!ls.get("gate",false)||!ls.get("pin",""))return room();unlocked=false;pinPad("Current PIN","Enter your current PIN first.",async v=>{if(await sha(v)!==ls.get("pin",""))return toast("Wrong PIN"),false;pinSet()})},60)}};
+// ---------- 🎙 voice-overs: listen to a story (recorded in Muse or anywhere), with soft music under it ----------
+const VOX=()=>ls.get("voices",{});
+const mmss=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
+let VO=null;const VRATES=[1,1.25,1.5,.85];
+function wireListen(k,title,mood,pro){const v=VOX()[k],tools=V.querySelector(".cv-tools");if(!v||!tools)return;
+ tools.insertAdjacentHTML("afterbegin",`<button class="act listen" id="rdVo" data-k="${k}" data-d="${v.d}">▶ Listen · ${mmss(v.d)}</button>`);
+ $("rdVo").onclick=()=>{if(pro&&!proNow())return proSheet("story");voPlay(k,title,mood)};voUI()}
+const voKinds=mood=>{const ms=MOODS[moodOf(mood)].snd,c=ls.get("snd","both");return c==="mood"?[ms]:c==="piano"?["piano"]:[ms,"piano"]};
+function voBg(on){if(!VO)return;if(on&&ls.get("voBg",true))playSound(voKinds(VO.mood),null,.32);else stopSound()}
+function voPlay(k,title,mood){if(VO&&VO.k===k){VO.a.paused?VO.a.play().catch(()=>{}):VO.a.pause();return}
+ voClose();const v=VOX()[k];if(!v)return;const a=new Audio();a.preload="auto";a.src=`${API}/voice/${k}?uid=${uid}&v=${v.v}`;VO={k,a,title,mood,d:v.d};
+ const bar=document.createElement("div");bar.className="vo";bar.id="vo";bar.innerHTML=`<button class="vp" id="voP" aria-label="Play or pause">▶</button><div class="vi"><b>🎧 ${esc(ls.get("discreet",false)?"Listening":title)}</b><input type="range" id="voR" min="0" max="1000" value="0" aria-label="Seek"><small id="voT">0:00 / ${mmss(v.d)}</small></div><button class="vb" id="voS" aria-label="Speed">${ls.get("voRate",1)}×</button><button class="vb ${ls.get("voBg",true)?"":"off"}" id="voM" aria-label="Soft music under the voice">🎹</button><button class="vb" id="voX" aria-label="Close">✕</button>`;
+ document.body.appendChild(bar);document.body.classList.add("vo-on");a.playbackRate=ls.get("voRate",1);
+ let seeking=false;const R=$("voR");
+ a.onplay=()=>{voBg(true);voUI()};a.onpause=()=>{if(!a.ended)voBg(false);voUI()};a.onended=()=>{voBg(false);a.currentTime=0;voUI();toast("❤️ The end")};
+ a.ontimeupdate=()=>{if(!VO||seeking)return;const d=a.duration&&isFinite(a.duration)?a.duration:VO.d;R.value=d?Math.round(a.currentTime/d*1000):0;$("voT").textContent=`${mmss(a.currentTime)} / ${mmss(d)}`};
+ a.onerror=()=>{voBg(false);toast(navigator.onLine?"Couldn't play this voice-over. Try again.":"No internet connection.");voUI()};
+ R.oninput=()=>{seeking=true;const d=a.duration&&isFinite(a.duration)?a.duration:VO.d;$("voT").textContent=`${mmss(R.value/1000*d)} / ${mmss(d)}`};
+ R.onchange=()=>{const d=a.duration&&isFinite(a.duration)?a.duration:VO.d;a.currentTime=R.value/1000*d;seeking=false};
+ $("voP").onclick=()=>a.paused?a.play().catch(()=>{}):a.pause();
+ $("voS").onclick=()=>{const r=VRATES[(VRATES.indexOf(ls.get("voRate",1))+1)%VRATES.length];ls.set("voRate",r);a.playbackRate=r;$("voS").textContent=r+"×"};
+ $("voM").onclick=()=>{const on=!ls.get("voBg",true);ls.set("voBg",on);$("voM").classList.toggle("off",!on);if(!a.paused)voBg(on);toast(on?"🎹 Soft music on":"Music off. Just the voice.")};
+ $("voX").onclick=voClose;
+ if("mediaSession"in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:ls.get("discreet",false)?"My Notes":title,artist:"ROOM 18",artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]});
+  navigator.mediaSession.setActionHandler("play",()=>a.play());navigator.mediaSession.setActionHandler("pause",()=>a.pause());
+  navigator.mediaSession.setActionHandler("seekbackward",()=>{a.currentTime=Math.max(0,a.currentTime-10)});navigator.mediaSession.setActionHandler("seekforward",()=>{a.currentTime+=10})}catch(e){}}
+ a.play().catch(()=>{});voUI()}
+function voClose(){if(!VO)return;const a=VO.a;VO=null;a.onpause=a.onerror=null;a.pause();a.removeAttribute("src");a.load();stopSound();const b=$("vo");if(b)b.remove();document.body.classList.remove("vo-on");voUI()}
+function voUI(){const on=!!VO&&!VO.a.paused;if($("voP"))$("voP").textContent=on?"❚❚":"▶";const b=$("rdVo");if(b)b.textContent=on&&VO.k===b.dataset.k?"❚❚ Pause":`▶ Listen · ${mmss(+b.dataset.d)}`}
 // ---------- 🛠 ADMIN (tap the ROOM 18 logo 5 times) ----------
 let adminPin="",taps=0,tapT;
 document.querySelector(".logo").onclick=()=>{taps++;clearTimeout(tapT);tapT=setTimeout(()=>taps=0,1500);if(taps<5)return;taps=0;
@@ -904,8 +941,10 @@ async function admin(sec){sec=sec||"items";if(stack.length&&stack[stack.length-1
    <button class="btn pri" id="aiNew" style="width:100%;margin:12px 0 14px">＋ Add to ${esc(ASECS.find(x=>x[0]===cur)[1])}</button>
    ${L.length?L.map(x=>`<button class="arow" data-ie="${x.id}"><div><b>${esc(x.title||x.text.slice(0,60))}</b>${x.pro?'<span class="tag">Pro</span>':'<span class="tag g">Free</span>'}${x.live?"":'<span class="tag g">Hidden</span>'}<br><small>${x.cat?esc(x.cat)+" · ":""}${fdate(x.updated)}</small></div><span>✏️</span></button>`).join(""):'<div class="empty">Nothing posted here yet. Your posts show at the top of this section in the app.</div>'}`;
    $("aiSec").onchange=e=>{cur=e.target.value;ls.set("admSec",cur);draw()};$("aiNew").onclick=()=>go(itemEdit,{sec:cur});B.querySelectorAll("[data-ie]").forEach(b=>b.onclick=()=>go(itemEdit,j.items.find(x=>x.id===+b.dataset.ie)))};draw()}
- if(sec==="stories"){const j=await A("/admin/stories");if(j.error)return B.innerHTML=`<p class="note">${esc(j.error)}</p>`;
-  B.innerHTML=`<button class="btn pri" id="aNew" style="width:100%;margin-bottom:14px">＋ Add a story</button>`+(j.stories.length?j.stories.map(x=>`<button class="arow" data-e="${x.id}"><div><b>${esc(x.title)}</b>${x.pro?'<span class="tag">Pro</span>':'<span class="tag g">Free</span>'}${x.live?"":'<span class="tag g">Hidden</span>'}<br><small>${x.body.split(/\s+/).length} words · ${fdate(x.updated)}</small></div><span>✏️</span></button>`).join(""):'<div class="empty">No stories yet. Your stories appear in Room 18 › Stories.</div>');
+ if(sec==="stories"){const [j,vj]=await Promise.all([A("/admin/stories"),A("/admin/voices")]);if(j.error)return B.innerHTML=`<p class="note">${esc(j.error)}</p>`;const VV={};(vj.voices||[]).forEach(v=>{if(v.ready)VV[v.k]=v});
+  B.innerHTML=`<button class="btn pri" id="aNew" style="width:100%;margin-bottom:14px">＋ Add a story</button>`+(j.stories.length?j.stories.map(x=>`<button class="arow" data-e="${x.id}"><div><b>${esc(x.title)}</b>${x.pro?'<span class="tag">Pro</span>':'<span class="tag g">Free</span>'}${x.live?"":'<span class="tag g">Hidden</span>'}${VV["s"+x.id]?'<span class="tag g">🎧 Voice</span>':""}<br><small>${x.body.split(/\s+/).length} words · ${fdate(x.updated)}</small></div><span>✏️</span></button>`).join(""):'<div class="empty">No stories yet. Your stories appear in Room 18 › Stories.</div>')+
+   `<h3 style="margin:24px 0 4px">Built-in stories</h3><p class="note" style="margin:0 0 10px">Stories that come with the app. Tap one to add a voice-over.</p>`+C.stories.map(([h],i)=>`<button class="arow" data-bv="${i}"><div><b>${esc(h)}</b>${VV["b"+i]?'<span class="tag g">🎧 Voice</span>':""}<br><small>Built-in · free for everyone</small></div><span>🎙</span></button>`).join("");
+  B.querySelectorAll("[data-bv]").forEach(b=>b.onclick=()=>go(voiceEdit,{k:"b"+b.dataset.bv,title:C.stories[+b.dataset.bv][0]}));
   $("aNew").onclick=()=>go(storyEdit,null);B.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>go(storyEdit,j.stories.find(x=>x.id===+b.dataset.e)))}
  if(sec==="pro"){const j=await A("/admin/settings");if(j.error)return B.innerHTML=`<p class="note">${esc(j.error)}</p>`;const S=j.settings;
   const f=(k,l,h)=>`<label>${l}</label><input id="as_${k}" inputmode="numeric" value="${esc(S[k])}">${h?`<p class="note" style="margin:4px 0 0">${h}</p>`:""}`;
@@ -980,13 +1019,53 @@ function storyEdit(x){x=x||{title:"",body:"",pro:1,live:1};
   <div class="srow"><div><b>👑 Pro only</b><br><small style="color:var(--sub)">Off = free for everyone</small></div><button class="switch ${x.pro?"on":""}" id="eP"></button></div>
   <div class="srow"><div><b>Show in the app</b><br><small style="color:var(--sub)">Off = hidden draft</small></div><button class="switch ${x.live?"on":""}" id="eL"></button></div>
   ${x.notified?`<p class="note" style="margin-top:12px">🔔 Alert already sent for this post.</p>`:`<div class="srow"><div><b>🔔 Alert everyone</b><br><small style="color:var(--sub)">Sends one alert when it goes live (+ a reminder after 24h to those who haven't opened it)</small></div><button class="switch on" id="xN"></button></div><label>Alert message (optional)</label><input id="xM" maxlength="140" placeholder="Leave empty for a discreet default">`}
-  <button class="btn pri sticky" id="eS" style="width:100%;margin-top:16px">Save story</button>${x.id?`<div class="item" style="margin-top:18px"><h3>🖼 Illustrated slides</h3><p class="note" style="margin:0 0 10px">${(()=>{let n=0;try{n=JSON.parse(x.slides||"[]").length}catch(e){}return n?`This story has ${n} illustrated slides. Readers swipe through them.`:"Turn this story into swipeable slides with an AI picture for each part."})()}</p><button class="btn gold" id="eSl" style="width:100%">✨ ${x.slides?"Edit illustrated slides":"Make illustrated slides"}</button></div><button class="btn" id="eD" style="width:100%;margin-top:10px;color:#ff8fab">Delete story</button>`:'<p class="note" style="margin-top:12px">Save the story first, then open it again to add illustrated slides.</p>'}`;
+  <button class="btn pri sticky" id="eS" style="width:100%;margin-top:16px">Save story</button>${x.id?`<div id="vbx" style="margin-top:18px"></div><div class="item" style="margin-top:18px"><h3>🖼 Illustrated slides</h3><p class="note" style="margin:0 0 10px">${(()=>{let n=0;try{n=JSON.parse(x.slides||"[]").length}catch(e){}return n?`This story has ${n} illustrated slides. Readers swipe through them.`:"Turn this story into swipeable slides with an AI picture for each part."})()}</p><button class="btn gold" id="eSl" style="width:100%">✨ ${x.slides?"Edit illustrated slides":"Make illustrated slides"}</button></div><button class="btn" id="eD" style="width:100%;margin-top:10px;color:#ff8fab">Delete story</button>`:'<p class="note" style="margin-top:12px">Save the story first, then open it again to add illustrated slides.</p>'}`;
  wireBack();const wc=()=>{const n=$("eB").value.trim().split(/\s+/).filter(Boolean).length;$("eW").textContent=`· ${n} words · about ${Math.max(1,Math.round(n/200))} min read`};wc();$("eB").oninput=wc;
  ["eP","eL","xN"].forEach(i=>{if($(i))$(i).onclick=e=>e.target.classList.toggle("on")});let mood=moodOf(x.mood);V.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mood=b.dataset.m;V.querySelectorAll("[data-m]").forEach(c=>c.classList.toggle("on",c===b))});
  $("eS").onclick=async()=>{const b=$("eS");b.disabled=true;const r=await A("/admin/story",{id:x.id,title:$("eT").value,body:$("eB").value,pro:$("eP").classList.contains("on"),live:$("eL").classList.contains("on"),mood,notify:$("xN")?$("xN").classList.contains("on"):false,msg:$("xM")?$("xM").value:""});b.disabled=false;
   if(r.error)return toast(r.error);toast(pushMsg("Story saved ✓",r.push));history.back()};
- if($("eSl"))$("eSl").onclick=()=>go(slidesEdit,x);
+ if($("eSl"))$("eSl").onclick=()=>go(slidesEdit,x);if($("vbx"))voiceBox("s"+x.id,x.title,$("vbx"));
  if($("eD"))$("eD").onclick=async()=>{if(!confirm("Delete this story for good?"))return;const r=await A("/admin/story",{action:"delete",id:x.id});if(r.error)return toast(r.error);toast("Deleted");history.back()}}
+function voiceEdit(o){V.innerHTML=`${backBtn()}<h1>🎙 Voice-over</h1><p class="sub">${esc(o.title)}</p><div id="vbx"></div>`;wireBack();voiceBox(o.k,o.title,$("vbx"))}
+const vType=f=>{const e=(f.name.split(".").pop()||"").toLowerCase(),t=f.type||"";const E={mp3:"audio/mpeg",m4a:"audio/mp4",mp4:"audio/mp4",mov:"audio/mp4",aac:"audio/aac",wav:"audio/wav",ogg:"audio/ogg",opus:"audio/ogg",webm:"audio/webm"};
+ if(E[e])return E[e];if(/mpeg|mp3/.test(t))return "audio/mpeg";if(/mp4|m4a|quicktime|aac/.test(t))return "audio/mp4";if(/wav/.test(t))return "audio/wav";if(/ogg/.test(t))return "audio/ogg";if(/webm/.test(t))return "audio/webm";return "audio/mpeg"};
+const fileDur=f=>new Promise(res=>{const a=document.createElement("audio"),u=URL.createObjectURL(f);let done=false;const fin=d=>{if(done)return;done=true;URL.revokeObjectURL(u);res(d)};a.preload="metadata";a.onloadedmetadata=()=>fin(isFinite(a.duration)?a.duration:0);a.onerror=()=>fin(0);setTimeout(()=>fin(0),10000);a.src=u});
+const b64of=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]||"");r.onerror=rej;r.readAsDataURL(blob)});
+// a big video: keep only the sound (plays it silently once, in real time)
+async function extractAudio(f,prog){const v=document.createElement("video");v.playsInline=true;v.src=URL.createObjectURL(f);await new Promise((r,j)=>{v.onloadedmetadata=r;v.onerror=j});
+ const ctx=new (window.AudioContext||window.webkitAudioContext)(),src=ctx.createMediaElementSource(v),dest=ctx.createMediaStreamDestination();src.connect(dest);
+ const mt=["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));const rec=new MediaRecorder(dest.stream,mt?{mimeType:mt,audioBitsPerSecond:96000}:{});
+ const parts=[];rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};const stopped=new Promise(r=>rec.onstop=r);rec.start(1000);await v.play();
+ const t=setInterval(()=>prog(v.duration?v.currentTime/v.duration:0),500);await new Promise(r=>v.onended=r);clearInterval(t);rec.stop();await stopped;ctx.close();URL.revokeObjectURL(v.src);
+ const type=(rec.mimeType||mt||"audio/webm").split(";")[0];return new File(parts,"voice."+(type.includes("mp4")?"m4a":"webm"),{type})}
+async function voiceBox(k,title,host){host.innerHTML=`<div class="item vbox"><h3 style="margin-top:0">🎙 Voice-over</h3><p class="note">Loading…</p></div>`;
+ const j=await A("/admin/voices");if(j.error)return host.innerHTML=`<div class="item"><p class="note">${esc(j.error)}</p></div>`;const m=(j.voices||[]).find(x=>x.k===k&&x.ready);
+ host.innerHTML=`<div class="item vbox"><h3 style="margin-top:0">🎙 Voice-over</h3>
+  <p class="note" id="vbSt" style="margin:0 0 8px">${m?`✅ Voice-over added · ${mmss(m.dur)} · ${(m.size/1e6).toFixed(1)} MB`:"No voice yet. In Muse, paste the story, let it read it, download the audio, then upload it here."}</p>
+  ${m?`<audio controls preload="none" src="${API}/voice/${k}?uid=${uid}&v=${m.v}" style="width:100%;margin:4px 0 8px"></audio>`:""}
+  <div class="srow"><div><b>🔔 Tell everyone</b><br><small style="color:var(--sub)">Send an alert when the voice is ready</small></div><button class="switch" id="vbN"></button></div>
+  <input type="file" id="vbF" accept="audio/*,video/*,.mp3,.m4a,.mp4,.aac,.wav,.ogg,.opus,.webm,.mov" hidden>
+  <button class="btn gold" id="vbU" style="width:100%;margin-top:12px">🎙 ${m?"Replace voice-over":"Upload voice-over"}</button>
+  <div class="prog" id="vbP" hidden><i style="width:0%"></i></div>
+  ${m?`<button class="btn" id="vbD" style="width:100%;margin-top:10px;color:#ff8fab">Remove voice-over</button>`:""}</div>`;
+ const st=t=>{const e=$("vbSt");if(e)e.textContent=t},bar=x=>{const p=$("vbP");if(!p)return;p.hidden=false;p.firstChild.style.width=Math.round(x*100)+"%"};
+ $("vbN").onclick=e=>e.target.classList.toggle("on");$("vbU").onclick=()=>$("vbF").click();
+ const refresh=async()=>{const r=await api("/stories");if(r.stories){ls.set("stories",r.stories);ls.set("voices",r.voices||{})}};
+ $("vbF").onchange=async e=>{let f=e.target.files[0];e.target.value="";if(!f)return;const btn=$("vbU");btn.disabled=true;
+  try{if(/^video\//.test(f.type)&&f.size>25e6){if(!confirm(`This is a video (${Math.round(f.size/1e6)} MB). I'll keep just the voice. It takes as long as the recording plays, so keep this screen open. Continue?`)){btn.disabled=false;return}
+    st("🎧 Taking the sound out of the video… keep this screen open.");f=await extractAudio(f,x=>bar(x*.5))}
+   if(f.size>80e6){btn.disabled=false;return toast("That file is too big. Keep it under 80 MB.")}
+   const dur=await fileDur(f),cs=512*1024;st("Getting ready…");
+   const r=await A("/admin/voice/start",{k,type:vType(f),size:f.size,dur,cs});if(r.error)throw new Error(r.error);
+   const base=$("vbP").hidden?0:.5;
+   for(let i=0;i<r.n;i++){const data=await b64of(f.slice(i*cs,(i+1)*cs));let ok=false,err="";
+    for(let t=0;t<4&&!ok;t++){const c=await A("/admin/voice/chunk",{k,i,data});ok=!c.error;err=c.error;if(!ok)await new Promise(w=>setTimeout(w,1200*(t+1)))}
+    if(!ok)throw new Error(err||"Upload stopped. Check your internet and try again.");
+    bar(base+(1-base)*(i+1)/r.n);st(`Uploading… ${Math.round(100*(i+1)/r.n)}% (keep this screen open)`)}
+   const d=await A("/admin/voice/done",{k,notify:$("vbN").classList.contains("on")});if(d.error)throw new Error(d.error);
+   await refresh();toast(pushMsg("🎧 Voice-over added",d.push));voiceBox(k,title,host)}
+  catch(err){btn.disabled=false;st("❌ "+(err.message||"Upload failed. Try again."));toast(err.message||"Upload failed")}};
+ if($("vbD"))$("vbD").onclick=async()=>{if(!confirm("Remove this voice-over?"))return;const r=await A("/admin/voice/del",{k});if(r.error)return toast(r.error);await refresh();if(VO&&VO.k===k)voClose();toast("Voice-over removed");voiceBox(k,title,host)}}
 applyRd();discreetUI();history.replaceState({d:0},"");setTab("lounge");refreshMe();payReturn();refreshItems();refreshInfo().then(pushInit);
 if("serviceWorker"in navigator&&location.protocol==="https:"&&!/claude|anthropic/.test(location.host))navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
