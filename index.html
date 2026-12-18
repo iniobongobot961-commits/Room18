@@ -54,6 +54,7 @@ h1{font:700 26px/1.2 "Playfair Display",serif;margin:14px 0 4px}h2{font:700 21px
 .vo .vb{flex:none;min-width:34px;height:34px;border-radius:12px;font-size:13px;font-weight:700;color:#fbeff4;background:#3a1a2c}.vo .vb.off{opacity:.45}
 body.vo-on #view{padding-bottom:170px}
 .act.listen{background:var(--gold);color:#2a1220;border-color:transparent;font-weight:700}
+.cv-tools .act{justify-content:center;white-space:nowrap;padding:7px 8px;min-width:0}.cv-tools .act.listen{flex:1.35}
 .vbox .prog{margin:10px 0}
 #fx i{position:absolute;display:block}#fx .st{border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite alternate}@keyframes tw{from{opacity:.1}to{opacity:.9}}
 #fx .mi{left:-60%;width:120%;height:45%;border-radius:50%;background:radial-gradient(closest-side,rgba(220,210,200,.10),transparent);filter:blur(10px);animation:drift 36s linear infinite alternate}@keyframes drift{from{transform:translateX(-10%)}to{transform:translateX(60%)}}
@@ -460,7 +461,7 @@ const exOf=(sec,cat)=>EXI.filter(x=>x.sec===sec&&(cat==null||x.cat===cat));
 function exH(sec,kind,room,cat){return exOf(sec,cat).map(x=>x.locked?`<div class="item"><h3>👑 ${esc(x.title||"Pro "+kind.toLowerCase())}</h3><p class="note" style="margin:0 0 10px">For Pro members. ✨</p><button class="act" data-seepro>See Pro</button></div>`:((room?ritem:item)(x.text,kind,x.title||undefined)).replace('<div class="item"',isNew("i"+x.id)?'<div class="item unread"':'<div class="item"')).join("")}
 const deck=sec=>[...exOf(sec).filter(x=>!x.locked).map(x=>x.text),...C[sec]];
 document.addEventListener("click",e=>{if(e.target.closest("[data-seepro]"))proSheet()});
-async function refreshItems(){const [j,st]=await Promise.all([api("/items?uid="+uid),api("/stories")]);if(st.stories){ls.set("stories",st.stories);ls.set("voices",st.voices||{})}if(!j.items)return;
+async function refreshItems(){const [j,st]=await Promise.all([api("/items?uid="+uid),api("/stories")]);if(st.stories){ls.set("stories",st.stories);ls.set("voices",st.voices||{});if(st.bedits)applyBedits(st.bedits)}if(!j.items)return;
  if(!ls.get("readInit",0)){ls.set("readInit",1);[...j.items.map(x=>"i"+x.id),...(st.stories||[]).map(x=>"s"+x.id)].forEach(k=>READ.add(k));ls.set("read",[...READ])}
  setTimeout(()=>{dots();openPending()},30);const nw=JSON.stringify(j.items);if(nw===JSON.stringify(EXI))return;EXI=j.items;ls.set("items",EXI);
  const top=stack[stack.length-1];if(top&&[notes,dates,talk,special,tease,tonight,learn,deep].includes(top[0])&&(top[0]!==tease&&top[0]!==tonight&&top[0]!==learn&&top[0]!==deep||unlocked)){const y=scrollY;top[0](top[1]);scrollTo(0,y)}}
@@ -474,6 +475,10 @@ const MOODS={
  rain:{name:"Rainy Night",emoji:"🌧️",fx:"rain",snd:"rain",pal:{g:["#2b4452","#16222a","#0a1014"],ink:"#e6eef2",acc:"#9fd3e6",hi:"#5fb3d1",sub:"#94a7b3",tf:"Cormorant Garamond"}}};
 const BUILTIN_MOOD=["wine","letter","midnight","rose","rain"]; // The Power Cut, Sunday After Church, Five Days Away, The Wrong Bus, Pepper Soup
 const moodOf=k=>MOODS[k]?k:"wine";
+// your edits to the built-in stories (from Admin) replace the originals; "Restore original" brings them back
+let B_ORIG=null;
+function applyBedits(e){if(!B_ORIG)B_ORIG={s:C.stories.map(x=>[...x]),m:[...BUILTIN_MOOD]};if(e)ls.set("bedits",e);e=ls.get("bedits",{});
+ B_ORIG.s.forEach((o,i)=>{const x=e[i];C.stories[i]=[x&&x.t||o[0],x&&x.b||o[1],...o.slice(2)];BUILTIN_MOOD[i]=x&&MOODS[x.m]?x.m:B_ORIG.m[i]})}
 function setMood(k){const b=document.body,fx=$("fx");stopSound();if(!k){delete b.dataset.mood;if(fx)fx.innerHTML="";return}
  b.dataset.mood=k;if(!fx||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const R=(a,b)=>a+Math.random()*(b-a),M=MOODS[k];let h="";
  if(M.fx==="stars")for(let i=0;i<46;i++)h+=`<i class="st" style="left:${R(0,100)}%;top:${R(0,100)}%;width:${R(1,3)}px;height:${R(1,3)}px;animation-delay:${R(0,4)}s;animation-duration:${R(2,5)}s"></i>`;
@@ -796,6 +801,7 @@ async function proSheet(why){const {box,close}=openSheet(`<p class="note" style=
  if(!proNow()||INFO&&INFO.sell){html+=INFO&&INFO.sell?`<div id="pBuy"${proNow()?' hidden':''}><div class="plans">${Object.entries(pl).map(([k,p])=>`<button class="plan ${k===plan?"on":""}" data-p="${k}"><small>${esc(p.label)}</small><b>${naira(p.price)}</b><small>${k==="year"&&pl.month?`Save ${naira(pl.month.price*12-p.price)}`:"&nbsp;"}</small></button>`).join("")}</div>
   <label>Email for your receipt (optional)</label><input id="pEmail" type="email" placeholder="you@example.com" value="${esc(ls.get("email",""))}">
   <button class="btn gold" id="pPay" style="width:100%;margin-top:12px">Pay with Paystack</button><p class="note" style="text-align:center">Card, bank transfer or USSD. Paystack shows a plain receipt.</p></div>`:`<p class="note" style="text-align:center;margin-top:12px">Pro opens very soon. Check back shortly ❤️</p>`}
+ if(INFO&&INFO.wa)html+=`<a class="btn" id="pWa" href="https://wa.me/${esc(INFO.wa)}?text=${encodeURIComponent("Hi! I'm messaging from ROOM 18 ❤️ I'd like Pro / exclusive access.")}" target="_blank" rel="noopener" style="display:block;width:100%;margin-top:16px;text-align:center;background:#25D366;color:#fff;border-color:#25D366;font-weight:700;text-decoration:none">💬 Can't pay here? Chat with us on WhatsApp</a><p class="note" style="text-align:center;margin:8px 0 0">For more exclusive access, tap the link.</p>`;
  html+=restore+`<button class="btn" id="pClose" style="width:100%;margin-top:14px">Close</button>`;box.innerHTML=html;
  $("pClose").onclick=close;
  if($("pCopy"))$("pCopy").onclick=()=>copy(ME.code);
@@ -858,7 +864,7 @@ const stories=guard(()=>{const draw=()=>{if(!$("stList"))return;const L=ls.get("
   C.stories.map(([h,t],i)=>`<button class="tile wide" data-s="${i}" style="margin-bottom:12px;width:100%;${tileBg(BUILTIN_MOOD[i])}"><i>${MOODS[BUILTIN_MOOD[i]||"wine"].emoji}</i><b>${esc(h)}${VOX()["b"+i]?'<span class="tag g">🎧 Voice</span>':""}</b><small>${esc(t.slice(0,90))}…</small></button>`).join("");
   $("stList").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>go(story,+b.dataset.s));$("stList").querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>go(storyS,+b.dataset.sv));listRx()};
  V.innerHTML=`${backBtn()}<h1>Stories</h1><p class="sub">Short romantic stories.</p><div id="stList"></div>`;wireBack();draw();
- api("/stories").then(j=>{if(j.stories){ls.set("stories",j.stories);ls.set("voices",j.voices||{});draw()}})});
+ api("/stories").then(j=>{if(j.stories){ls.set("stories",j.stories);ls.set("voices",j.voices||{});if(j.bedits)applyBedits(j.bedits);draw()}})});
 const story=guard(i=>{const[h,t]=C.stories[i],mood=BUILTIN_MOOD[i]||"wine";setMood(mood);V.innerHTML=`${storyCover(h,Math.max(1,Math.round(t.split(/\s+/).length/200)),mood)}<div class="reader">${esc(t)}</div>${reactBar("b"+i)}${shareRow()}<div class="item" data-room="1" data-t="${esc(h+"\n\n"+t)}" style="margin-top:20px">${acts(h+"\n\n"+t,"Story",false)}</div>`;wireBack();wireCover(mood);wireListen("b"+i,h,mood,false);wireRoom(V);wireRx();wireShare("b"+i,h,t,mood,false)});
 const storyS=guard(async id=>{markRead(["s"+id]);const x=ls.get("stories",[]).find(s=>s.id===id)||{title:"Story",teaser:"",mins:1};
  const mood=moodOf(x.mood);setMood(mood);V.innerHTML=`${storyCover(x.title,x.mins,mood,x.pro?' · <span class="tag">Pro</span>':"",x.cover?`${API}/img/${x.cover}`:"")}<div id="sBody"><p class="note">Opening…</p></div>`;wireBack();wireCover(mood);wireListen("s"+id,x.title,mood,!!x.pro);
@@ -943,14 +949,14 @@ async function admin(sec){sec=sec||"items";if(stack.length&&stack[stack.length-1
    $("aiSec").onchange=e=>{cur=e.target.value;ls.set("admSec",cur);draw()};$("aiNew").onclick=()=>go(itemEdit,{sec:cur});B.querySelectorAll("[data-ie]").forEach(b=>b.onclick=()=>go(itemEdit,j.items.find(x=>x.id===+b.dataset.ie)))};draw()}
  if(sec==="stories"){const [j,vj]=await Promise.all([A("/admin/stories"),A("/admin/voices")]);if(j.error)return B.innerHTML=`<p class="note">${esc(j.error)}</p>`;const VV={};(vj.voices||[]).forEach(v=>{if(v.ready)VV[v.k]=v});
   B.innerHTML=`<button class="btn pri" id="aNew" style="width:100%;margin-bottom:14px">＋ Add a story</button>`+(j.stories.length?j.stories.map(x=>`<button class="arow" data-e="${x.id}"><div><b>${esc(x.title)}</b>${x.pro?'<span class="tag">Pro</span>':'<span class="tag g">Free</span>'}${x.live?"":'<span class="tag g">Hidden</span>'}${VV["s"+x.id]?'<span class="tag g">🎧 Voice</span>':""}<br><small>${x.body.split(/\s+/).length} words · ${fdate(x.updated)}</small></div><span>✏️</span></button>`).join(""):'<div class="empty">No stories yet. Your stories appear in Room 18 › Stories.</div>')+
-   `<h3 style="margin:24px 0 4px">Built-in stories</h3><p class="note" style="margin:0 0 10px">Stories that come with the app. Tap one to add a voice-over.</p>`+C.stories.map(([h],i)=>`<button class="arow" data-bv="${i}"><div><b>${esc(h)}</b>${VV["b"+i]?'<span class="tag g">🎧 Voice</span>':""}<br><small>Built-in · free for everyone</small></div><span>🎙</span></button>`).join("");
-  B.querySelectorAll("[data-bv]").forEach(b=>b.onclick=()=>go(voiceEdit,{k:"b"+b.dataset.bv,title:C.stories[+b.dataset.bv][0]}));
+   `<h3 style="margin:24px 0 4px">Built-in stories</h3><p class="note" style="margin:0 0 10px">Stories that come with the app. Tap one to edit it or add a voice-over.</p>`+C.stories.map(([h],i)=>`<button class="arow" data-bv="${i}"><div><b>${esc(h)}</b>${VV["b"+i]?'<span class="tag g">🎧 Voice</span>':""}<br><small>Built-in · free for everyone${ls.get("bedits",{})[i]?" · ✏️ edited":""}</small></div><span>✏️</span></button>`).join("");
+  B.querySelectorAll("[data-bv]").forEach(b=>b.onclick=()=>go(bEdit,+b.dataset.bv));
   $("aNew").onclick=()=>go(storyEdit,null);B.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>go(storyEdit,j.stories.find(x=>x.id===+b.dataset.e)))}
  if(sec==="pro"){const j=await A("/admin/settings");if(j.error)return B.innerHTML=`<p class="note">${esc(j.error)}</p>`;const S=j.settings;
   const f=(k,l,h)=>`<label>${l}</label><input id="as_${k}" inputmode="numeric" value="${esc(S[k])}">${h?`<p class="note" style="margin:4px 0 0">${h}</p>`:""}`;
   B.innerHTML=`<div class="item"><b>Status</b><p class="note" style="margin:6px 0 0">Paystack key: ${j.pay?"✅ saved":"❌ not saved yet"}<br>Selling Pro: ${j.sell?"✅ ON":"⏸ OFF (turns on by itself with your LIVE key)"}<br>AI letters: ${j.ai?"✅ on":"❌ off"}</p></div>
    <div class="item"><b>Prices (₦)</b>${f("month_price","Monthly price")}${f("month_days","Monthly plan: days")}${f("year_price","Yearly price")}${f("year_days","Yearly plan: days")}
-   ${f("free_letters","Free AI letters per day")}${f("pro_letters","Pro AI letters per day")}<button class="btn pri" id="asSave" style="width:100%;margin-top:14px">Save</button></div>
+   ${f("free_letters","Free AI letters per day")}${f("pro_letters","Pro AI letters per day")}<label>💬 WhatsApp number (with country code)</label><input id="as_wa" inputmode="tel" placeholder="e.g. 2348012345678" value="${esc(S.wa||"")}"><p class="note" style="margin:4px 0 0">Shows a WhatsApp button on the Pro page for people who can't pay online. Leave empty to hide it.</p><button class="btn pri" id="asSave" style="width:100%;margin-top:14px">Save</button></div>
    <div class="item"><b>🎁 Gift Pro</b><p class="note">Make a code for someone (a giveaway, a friend, a tester). They type it in Settings › ROOM 18 Pro.</p><label>Days</label><input id="agDays" inputmode="numeric" value="30"><button class="btn gold" id="agGo" style="width:100%;margin-top:12px">Make gift code</button><div id="agOut"></div></div>`;
   $("asSave").onclick=async()=>{const b={};Object.keys(S).forEach(k=>{const e=$("as_"+k);if(e)b[k]=e.value.replace(/\D/g,"")});const r=await A("/admin/settings",b);toast(r.error||"Saved ✓")};
   $("agGo").onclick=async()=>{const r=await A("/admin/gift",{days:+$("agDays").value||30});if(r.error)return toast(r.error);const t=`🎁 A gift for you: ${r.days} days of ROOM 18 Pro.\nOpen ROOM 18 › Settings › ROOM 18 Pro › "Have a Pro code?" and type:\n${r.code}`;
@@ -1026,6 +1032,17 @@ function storyEdit(x){x=x||{title:"",body:"",pro:1,live:1};
   if(r.error)return toast(r.error);toast(pushMsg("Story saved ✓",r.push));history.back()};
  if($("eSl"))$("eSl").onclick=()=>go(slidesEdit,x);if($("vbx"))voiceBox("s"+x.id,x.title,$("vbx"));
  if($("eD"))$("eD").onclick=async()=>{if(!confirm("Delete this story for good?"))return;const r=await A("/admin/story",{action:"delete",id:x.id});if(r.error)return toast(r.error);toast("Deleted");history.back()}}
+function bEdit(i){const [h,t]=C.stories[i],ed=!!ls.get("bedits",{})[i];let mood=BUILTIN_MOOD[i]||"wine";
+ V.innerHTML=`${backBtn()}<h1>✏️ Built-in story</h1><p class="sub">${ed?"You've edited this one. Readers see your version.":"This is the original that came with the app."}</p>
+ <div class="item"><label>Title</label><input id="beT" value="${esc(h)}" maxlength="120"><label>Mood</label><div class="chips" id="beM" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">${Object.keys(MOODS).map(k=>`<button class="chip ${k===mood?"on":""}" data-m="${k}">${MOODS[k].emoji} ${esc(MOODS[k].name)}</button>`).join("")}</div>
+ <label>Story</label><textarea id="beB" rows="18" style="width:100%">${esc(t)}</textarea><p class="note" id="beW" style="margin:4px 0 0"></p>
+ <button class="btn pri sticky" id="beS" style="width:100%;margin-top:14px">Save changes</button>${ed?`<button class="btn" id="beR" style="width:100%;margin-top:10px">↩️ Restore original</button>`:""}</div>
+ <div id="vbx" style="margin-top:18px"></div>`;wireBack();
+ const wc=()=>{const n=$("beB").value.trim().split(/\s+/).filter(Boolean).length;$("beW").textContent=`${n} words · about ${Math.max(1,Math.round(n/200))} min read`};wc();$("beB").oninput=wc;
+ $("beM").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;mood=b.dataset.m;$("beM").querySelectorAll("[data-m]").forEach(x=>x.classList.toggle("on",x===b))};
+ $("beS").onclick=async()=>{const b=$("beS");b.disabled=true;const r=await A("/admin/bstory",{i,title:$("beT").value,body:$("beB").value,mood});b.disabled=false;if(r.error)return toast(r.error);applyBedits(r.bedits);toast("Saved ✓ Readers see your version now");bEdit(i)};
+ if($("beR"))$("beR").onclick=async()=>{if(!confirm("Restore the original story? Your changes will be removed."))return;const r=await A("/admin/bstory",{i,reset:true});if(r.error)return toast(r.error);applyBedits(r.bedits);toast("Original restored ✓");bEdit(i)};
+ voiceBox("b"+i,C.stories[i][0],$("vbx"))}
 function voiceEdit(o){V.innerHTML=`${backBtn()}<h1>🎙 Voice-over</h1><p class="sub">${esc(o.title)}</p><div id="vbx"></div>`;wireBack();voiceBox(o.k,o.title,$("vbx"))}
 const vType=f=>{const e=(f.name.split(".").pop()||"").toLowerCase(),t=f.type||"";const E={mp3:"audio/mpeg",m4a:"audio/mp4",mp4:"audio/mp4",mov:"audio/mp4",aac:"audio/aac",wav:"audio/wav",ogg:"audio/ogg",opus:"audio/ogg",webm:"audio/webm"};
  if(E[e])return E[e];if(/mpeg|mp3/.test(t))return "audio/mpeg";if(/mp4|m4a|quicktime|aac/.test(t))return "audio/mp4";if(/wav/.test(t))return "audio/wav";if(/ogg/.test(t))return "audio/ogg";if(/webm/.test(t))return "audio/webm";return "audio/mpeg"};
@@ -1050,7 +1067,7 @@ async function voiceBox(k,title,host){host.innerHTML=`<div class="item vbox"><h3
   ${m?`<button class="btn" id="vbD" style="width:100%;margin-top:10px;color:#ff8fab">Remove voice-over</button>`:""}</div>`;
  const st=t=>{const e=$("vbSt");if(e)e.textContent=t},bar=x=>{const p=$("vbP");if(!p)return;p.hidden=false;p.firstChild.style.width=Math.round(x*100)+"%"};
  $("vbN").onclick=e=>e.target.classList.toggle("on");$("vbU").onclick=()=>$("vbF").click();
- const refresh=async()=>{const r=await api("/stories");if(r.stories){ls.set("stories",r.stories);ls.set("voices",r.voices||{})}};
+ const refresh=async()=>{const r=await api("/stories");if(r.stories){ls.set("stories",r.stories);ls.set("voices",r.voices||{});if(r.bedits)applyBedits(r.bedits)}};
  $("vbF").onchange=async e=>{let f=e.target.files[0];e.target.value="";if(!f)return;const btn=$("vbU");btn.disabled=true;
   try{if(/^video\//.test(f.type)&&f.size>25e6){if(!confirm(`This is a video (${Math.round(f.size/1e6)} MB). I'll keep just the voice. It takes as long as the recording plays, so keep this screen open. Continue?`)){btn.disabled=false;return}
     st("🎧 Taking the sound out of the video… keep this screen open.");f=await extractAudio(f,x=>bar(x*.5))}
@@ -1066,7 +1083,7 @@ async function voiceBox(k,title,host){host.innerHTML=`<div class="item vbox"><h3
    await refresh();toast(pushMsg("🎧 Voice-over added",d.push));voiceBox(k,title,host)}
   catch(err){btn.disabled=false;st("❌ "+(err.message||"Upload failed. Try again."));toast(err.message||"Upload failed")}};
  if($("vbD"))$("vbD").onclick=async()=>{if(!confirm("Remove this voice-over?"))return;const r=await A("/admin/voice/del",{k});if(r.error)return toast(r.error);await refresh();if(VO&&VO.k===k)voClose();toast("Voice-over removed");voiceBox(k,title,host)}}
-applyRd();discreetUI();history.replaceState({d:0},"");setTab("lounge");refreshMe();payReturn();refreshItems();refreshInfo().then(pushInit);
+applyBedits();applyRd();discreetUI();history.replaceState({d:0},"");setTab("lounge");refreshMe();payReturn();refreshItems();refreshInfo().then(pushInit);
 if("serviceWorker"in navigator&&location.protocol==="https:"&&!/claude|anthropic/.test(location.host))navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
 </script>
