@@ -1053,7 +1053,10 @@ function openSV(o){closeSV(true);const M=MOODS[moodOf(o.mood)];let style=styleFo
  const build=()=>{style=styleFor(o.view);el.style.setProperty("--svk",k());
   units=style==="book"?svPages(o.body):style==="chat"?svChat(o.body):svBeats(o.body);
   // words per unit, to follow the voice-over
-  o.cum=[];let c=0;units.forEach(u=>{c+=wc(Array.isArray(u)?u.join(" "):u.x||u);o.cum.push(c)});o.total=c||1};
+  o.cum=[];let c=0;units.forEach(u=>{c+=wc(Array.isArray(u)?u.join(" "):u.x||u);o.cum.push(c)});o.total=c||1;
+   // where each card starts in the story (word number), to match the voice's exact timings
+   const BW=wordsOf(o.body).map(nw);let q=0;o.us=units.map(u=>{const W=wordsOf(Array.isArray(u)?u.join(" "):u.x||u).map(nw),f=W.find(Boolean);let at=q;if(f)for(let d=0;d<60&&q+d<BW.length;d++)if(BW[q+d]===f){at=q+d;break}q=at+W.length;return at})};
+  {const vk=o.vk||o.k,vx=VOX()[vk];o.wt=null;if(vx&&vx.sy)fetch(API+"/voicesync/"+vk+"?v="+vx.v).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.t)&&j.n===wordsOf(o.body).length)o.wt=j.t}).catch(()=>{})}
  const bar=()=>{const n=units.length+1,i=Math.min(idx,n-1);el.querySelector("#svp").innerHTML=style==="swipe"&&n<=28?`<div class="svbar">${Array.from({length:n},(_,j)=>`<i class="${j<=i?"on":""}"></i>`).join("")}</div>`:`<div class="svline"><b style="width:${Math.round((i+1)/n*100)}%"></b></div>`};
  const end=()=>{st.innerHTML=`<div class="svend"><div style="font-size:50px">${o.j&&o.j.next?"🔥":"❤️"}</div><h2>${o.j&&o.j.next?`End of Part ${o.j.part}`:"The end"}</h2><p class="note" style="margin:0 0 14px">${esc(o.title)}</p>${o.j&&o.j.next?`<div style="width:100%;max-width:420px">${nextBox(o.id,o.j)}</div>`:""}${reactBar(o.k)}<button class="btn pri" id="svAgain" style="width:100%;max-width:420px;margin-top:6px">↺ Read again</button><button class="btn" id="svShare" style="width:100%;max-width:420px;margin-top:10px">💌 Share or save</button><button class="btn" id="svDone" style="width:100%;max-width:420px;margin-top:10px">Close</button></div>`;
   wireRx(st);wireNext(st,o.id);$("svAgain").onclick=e=>{e.stopPropagation();show(0,1)};$("svDone").onclick=e=>{e.stopPropagation();history.back()};$("svShare").onclick=e=>{e.stopPropagation();SV.keep=1;history.back();setTimeout(()=>{const r=V.querySelector(".rx");if(r)r.scrollIntoView({behavior:"smooth",block:"start"})},350)}};
@@ -1080,7 +1083,11 @@ function openSV(o){closeSV(true);const M=MOODS[moodOf(o.mood)];let style=styleFo
  el.querySelector("#svX").onclick=()=>history.back();el.querySelector("#svA").onclick=rdSheet;el.querySelector("#svS").onclick=()=>SND?stopSound():soundSheet(o.mood);
  if($("svL"))$("svL").onclick=()=>{if(o.pro&&!proNow())return proSheet("story");voPlay(o.vk||o.k,o.title,o.mood)};
  // follow the voice-over: the cards move with her voice
- timer=setInterval(()=>{if(!VO||VO.k!==(o.vk||o.k)||VO.a.paused)return;const d=VO.a.duration&&isFinite(VO.a.duration)?VO.a.duration:VO.d;if(!d)return;const w=VO.a.currentTime/d*o.total;let j=o.cum.findIndex(c=>c>=w);if(j<0)j=units.length;if(style==="chat")j=Math.min(units.length,j+1);if(j!==idx)show(j,j>idx?1:-1)},500);
+ timer=setInterval(()=>{if(!VO||VO.k!==(o.vk||o.k)||VO.a.paused)return;const d=VO.a.duration&&isFinite(VO.a.duration)?VO.a.duration:VO.d;if(!d)return;let j;
+   if(o.wt&&o.us){ // 🎯 exact: the word she is saying now (a third of a second early, so the card is there as she starts)
+    const t=VO.a.currentTime*10+3,T=o.wt;let lo=0,hi=T.length;while(lo<hi){const m=(lo+hi)>>1;if(T[m]<=t)lo=m+1;else hi=m}const ci=lo-1;
+    j=0;for(let u=0;u<o.us.length;u++)if(o.us[u]<=ci)j=u;else break}
+   else{const w=VO.a.currentTime/d*o.total;j=o.cum.findIndex(c=>c>=w);if(j<0)j=units.length}if(style==="chat")j=Math.min(units.length,j+1);if(j!==idx)show(j,j>idx?1:-1)},500);
  SV={el,auto:!!o.auto,restyle:()=>{build();show(0,0)},close:()=>{clearInterval(timer);removeEventListener("keydown",key);el.remove();document.body.classList.remove("sv-on");SV=null}};
  build();show(0,0)}
 function closeSV(now){if(!SV)return;SV.close()}
@@ -1090,6 +1097,9 @@ const bView=i=>(ls.get("bedits",{})[i]||{}).v||"";
 const bHidden=i=>!!(ls.get("bedits",{})[i]||{}).h,bEdited=i=>{const x=ls.get("bedits",{})[i];return !!(x&&(x.t||x.b||x.m||x.v))};
 // ---------- 🎙 voice-overs: listen to a story (recorded in Muse or anywhere), with soft music under it ----------
 const VOX=()=>ls.get("voices",{});
+// 🎯 word helpers: the cards follow the voice word by word
+const wordsOf=t=>String(t||"").match(/\S+/g)||[];
+const nw=t=>String(t||"").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g,"");
 const mmss=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
 let VO=null;const VRATES=[1,1.25,1.5,.85];
 function wireListen(k,title,mood,pro){const v=VOX()[k],tools=V.querySelector(".cv-tools");if(!v||!tools)return;
@@ -1260,11 +1270,43 @@ async function extractAudio(f,prog){const v=document.createElement("video");v.pl
  const parts=[];rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};const stopped=new Promise(r=>rec.onstop=r);rec.start(1000);await v.play();
  const t=setInterval(()=>prog(v.duration?v.currentTime/v.duration:0),500);await new Promise(r=>v.onended=r);clearInterval(t);rec.stop();await stopped;ctx.close();URL.revokeObjectURL(v.src);
  const type=(rec.mimeType||mt||"audio/webm").split(";")[0];return new File(parts,"voice."+(type.includes("mp4")?"m4a":"webm"),{type})}
+// ---------- 🎯 sync the cards to the voice: the server listens to the voice in short pieces, then we match every spoken word to the story ----------
+async function voiceText(k){if(k[0]==="b")return (C.stories[+k.slice(1)]||[])[1]||"";const m=k.match(/^s(\d+)(?:p(\d+))?$/),j=await A("/admin/stories");const x=(j.stories||[]).find(s=>s.id===+m[1]);if(!x)return "";
+ const P=String(x.body||"").split(/^[ \t]*={3,}[ \t]*part\b[^\n]*$/gim).map(t=>t.trim()).filter(Boolean);return P[(+m[2]||1)-1]||""}
+async function voiceSamples(src){const buf=await src.arrayBuffer(),OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OC)throw new Error("This phone can't read the sound. Try Chrome.");
+ const ab=await new Promise((res,rej)=>{const c=new OC(1,16000,16000),p=c.decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej)});
+ const n=ab.length,ch=ab.numberOfChannels,out=new Float32Array(n);for(let c=0;c<ch;c++){const d=ab.getChannelData(c);for(let i=0;i<n;i++)out[i]+=d[i]/ch}return out}
+function wavOf(f){const n=f.length,b=new ArrayBuffer(44+n*2),v=new DataView(b),W=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+ W(0,"RIFF");v.setUint32(4,36+n*2,true);W(8,"WAVE");W(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);W(36,"data");v.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,f[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}return new Blob([b],{type:"audio/wav"})}
+// story words + heard words → when each story word starts (tenths of a second)
+function alignWords(S,H){const a=S.map(nw),b=H.map(x=>nw(x.w)),t=new Array(a.length).fill(-1);let i=0,j=0;
+ const sure=(ii,jj)=>a[ii].length>=4||(a[ii+1]!==undefined&&a[ii+1]===b[jj+1]);
+ while(i<a.length&&j<b.length){if(!a[i]){i++;continue}if(!b[j]){j++;continue}
+  if(a[i]===b[j]){t[i]=H[j].s;i++;j++;continue}
+  let di=-1,dj=-1;for(let d=1;d<=15&&di<0&&dj<0;d++){if(j+d<b.length&&b[j+d]===a[i]&&sure(i,j+d))dj=d;else if(i+d<a.length&&a[i+d]===b[j]&&sure(i+d,j))di=d}
+  if(dj>=0)j+=dj;else if(di>=0)i+=di;else{i++;j++}}
+ const known=t.map((x,k)=>x>=0?k:-1).filter(k=>k>=0);if(known.length<Math.max(3,a.length*.25))return null; // couldn't match enough: probably the wrong story
+ for(let k=0;k<known[0];k++)t[k]=Math.max(0,t[known[0]]-.35*(known[0]-k));
+ for(let q=0;q<known.length;q++){const A0=known[q],B0=known[q+1];if(B0===undefined){for(let k=A0+1;k<t.length;k++)t[k]=t[A0]+.35*(k-A0);break}for(let k=A0+1;k<B0;k++)t[k]=t[A0]+(t[B0]-t[A0])*(k-A0)/(B0-A0)}
+ let last=0;return t.map(x=>{last=Math.max(last,x);return Math.round(last*10)})}
+async function syncVoice(k,src,st,bar){const text=await voiceText(k),S=wordsOf(text);if(!S.length)throw new Error("Couldn't find the story's words.");
+ if(!src){st("🎯 Getting the voice…");const r=await fetch(`${API}/voice/${k}?uid=${uid}&v=${Date.now()}`,{headers:{"X-Pin":adminPin}});if(!r.ok)throw new Error("Couldn't get the voice-over.");src=await r.blob()}
+ st("🎯 Reading the sound…");const f=await voiceSamples(src),R=16000,len=f.length;if(len>R*3600)throw new Error("Voice-overs over 1 hour can't be synced.");
+ const H=[];let a=0;const step=R*40;
+ while(a<len){let b=Math.min(len,a+step);
+  if(b<len){let best=b,low=1e9;for(let x=b-R*3;x<b;x+=320){let e=0;for(let y=x;y<x+320;y++)e+=f[y]*f[y];if(e<low){low=e;best=x+160}}b=best} // cut in a quiet moment, not in the middle of a word
+  let r,tries=0;do{r=await A("/admin/voice/hear",{k,off:a/R,audio:await b64of(wavOf(f.subarray(a,b)))});if(r.error)await new Promise(w=>setTimeout(w,1500*(++tries)))}while(r.error&&tries<3);
+  if(r.error)throw new Error(r.error);H.push(...(r.words||[]));a=b;bar(a/len);st(`🎯 Listening… ${Math.round(100*a/len)}% (keep this screen open)`)}
+ const t=alignWords(S,H);if(!t)throw new Error("The voice doesn't seem to match this story's words. Check you uploaded the right one.");
+ const r=await A("/admin/voice/sync",{k,n:S.length,t});if(r.error)throw new Error(r.error);return true}
 async function voiceBox(k,title,host){host.innerHTML=`<div class="item vbox"><h3 style="margin-top:0">🎙 Voice-over</h3><p class="note">Loading…</p></div>`;
  const j=await A("/admin/voices");if(j.error)return host.innerHTML=`<div class="item"><p class="note">${esc(j.error)}</p></div>`;const m=(j.voices||[]).find(x=>x.k===k&&x.ready);
  host.innerHTML=`<div class="item vbox"><h3 style="margin-top:0">🎙 Voice-over</h3>
   <p class="note" id="vbSt" style="margin:0 0 8px">${m?`✅ Voice-over added · ${mmss(m.dur)} · ${(m.size/1e6).toFixed(1)} MB`:"No voice yet. In Muse, paste the story, let it read it, download the audio, then upload it here."}</p>
-  ${m?`<audio controls preload="none" src="${API}/voice/${k}?uid=${uid}&v=${m.v}" style="width:100%;margin:4px 0 8px"></audio>`:""}
+  ${m?`<audio controls preload="none" src="${API}/voice/${k}?uid=${uid}&v=${m.v}" style="width:100%;margin:4px 0 8px"></audio>
+  <p class="note" id="vbSy" style="margin:0 0 8px">${m.sy?"🎯 Cards follow the voice word by word.":"Cards follow the voice roughly. Tap Sync so each card changes exactly when she reads it."}</p>
+  <button class="btn" id="vbSync" style="width:100%;margin-bottom:12px">🎯 ${m.sy?"Sync again":"Sync cards to the voice"}</button>`:""}
   <div class="srow"><div><b>🔔 Tell everyone</b><br><small style="color:var(--sub)">Send an alert when the voice is ready</small></div><button class="switch" id="vbN"></button></div>
   <input type="file" id="vbF" accept="audio/*,video/*,.mp3,.m4a,.mp4,.aac,.wav,.ogg,.opus,.webm,.mov" hidden>
   <button class="btn gold" id="vbU" style="width:100%;margin-top:12px">🎙 ${m?"Replace voice-over":"Upload voice-over"}</button>
@@ -1285,8 +1327,11 @@ async function voiceBox(k,title,host){host.innerHTML=`<div class="item vbox"><h3
     if(!ok)throw new Error(err||"Upload stopped. Check your internet and try again.");
     bar(base+(1-base)*(i+1)/r.n);st(`Uploading… ${Math.round(100*(i+1)/r.n)}% (keep this screen open)`)}
    const d=await A("/admin/voice/done",{k,notify:$("vbN").classList.contains("on")});if(d.error)throw new Error(d.error);
-   await refresh();toast(pushMsg("🎧 Voice-over added",d.push));voiceBox(k,title,host)}
+   let synced=false;try{bar(0);synced=await syncVoice(k,f,st,bar)}catch(e){toast("Voice added. Syncing didn't finish: "+(e.message||"try Sync again"),6000)}
+   await refresh();toast(pushMsg(synced?"🎧 Voice-over added and synced 🎯":"🎧 Voice-over added",d.push));voiceBox(k,title,host)}
   catch(err){btn.disabled=false;st("❌ "+(err.message||"Upload failed. Try again."));toast(err.message||"Upload failed")}};
+ if($("vbSync"))$("vbSync").onclick=async()=>{const b=$("vbSync");b.disabled=true;try{await syncVoice(k,null,st,bar);await refresh();toast("Synced 🎯 Cards now follow the voice");voiceBox(k,title,host)}catch(e){b.disabled=false;st("❌ "+(e.message||"Sync failed. Try again."));toast(e.message||"Sync failed")}};
+ if(m&&m.sy)fetch(API+"/voicesync/"+k+"?v="+Date.now()).then(r=>r.ok?r.json():null).then(async j=>{if(j&&j.n!==wordsOf(await voiceText(k)).length&&$("vbSy"))$("vbSy").textContent="⚠️ You changed the story's words since syncing. Tap Sync again."}).catch(()=>{});
  if($("vbD"))$("vbD").onclick=async()=>{if(!confirm("Remove this voice-over?"))return;const r=await A("/admin/voice/del",{k});if(r.error)return toast(r.error);await refresh();if(VO&&VO.k===k)voClose();toast("Voice-over removed");voiceBox(k,title,host)}}
 applyBedits();applyRd();discreetUI();history.replaceState({d:0},"");setTab("lounge");refreshMe();payReturn();refreshItems();refreshInfo().then(pushInit);
 if("serviceWorker"in navigator&&location.protocol==="https:"&&!/claude|anthropic/.test(location.host))navigator.serviceWorker.register("sw.js").catch(()=>{});
