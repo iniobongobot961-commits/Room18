@@ -53,6 +53,41 @@ h1{font:700 26px/1.2 "Playfair Display",serif;margin:14px 0 4px}h2{font:700 21px
 .vo .vi small{font-size:11px;color:#d9b8c8}.vo input[type=range]{width:100%;margin:3px 0 0;accent-color:var(--gold);height:16px;padding:0;background:none;border:0}
 .vo .vb{flex:none;min-width:34px;height:34px;border-radius:12px;font-size:13px;font-weight:700;color:#fbeff4;background:#3a1a2c}.vo .vb.off{opacity:.45}
 body.vo-on #view{padding-bottom:170px}
+.sv{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:inherit;background-color:var(--bg);color:var(--ink);padding:calc(10px + env(safe-area-inset-top)) 0 calc(10px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none}
+body.sv-on #fx{z-index:11}body.sv-on .vo{z-index:12;bottom:calc(14px + env(safe-area-inset-bottom))}body.sv-on.vo-on .sv{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+.sv .svbar{display:flex;gap:3px;padding:0 14px;height:3px}.sv .svbar i{flex:1;border-radius:2px;background:color-mix(in srgb,var(--ink) 22%,transparent)}.sv .svbar i.on{background:var(--gold)}
+.sv .svline{height:3px;margin:0 14px;border-radius:2px;background:color-mix(in srgb,var(--ink) 18%,transparent);overflow:hidden}.sv .svline b{display:block;height:100%;background:var(--gold);transition:width .3s}
+.sv .svtop{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}.sv .svtop small{flex:1;min-width:0;color:var(--sub);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv .svb{min-width:38px;height:36px;padding:0 10px;border-radius:12px;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink);font-weight:700;font-size:13px}
+.sv .svb.gold{background:var(--gold);color:var(--bg)}
+.sv .stage{flex:1;position:relative;overflow:hidden;cursor:pointer}
+.svc{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:20px 28px 40px;font-family:var(--rf),Georgia,serif;opacity:0;transform:translateX(26px);transition:opacity .35s ease,transform .35s ease}
+.svc.in{opacity:1;transform:none}.svc.back{transform:translateX(-26px)}
+.svc p{margin:0;white-space:pre-wrap;line-height:1.5}.svc .q{color:var(--gold)}
+.svc.z1 p{font-size:calc(31px * var(--svk))}.svc.z2 p{font-size:calc(25px * var(--svk))}.svc.z3 p{font-size:calc(21px * var(--svk))}.svc.z4 p{font-size:calc(18.5px * var(--svk))}
+.svc .cvt{font-family:var(--tf),Georgia,serif;font-size:calc(38px * var(--svk));line-height:1.15;margin:10px 0}.svc .em{font-size:54px}
+.svhint{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:var(--sub);font-size:12.5px;font-weight:600;animation:svh 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes svh{50%{opacity:.35}}
+.svbook{position:absolute;inset:6px 14px 30px;perspective:1600px}
+.svpg{position:absolute;inset:0;background:#f7eedd;color:#3b2a1e;border-radius:6px 16px 16px 6px;box-shadow:0 14px 34px rgba(0,0,0,.35),inset 10px 0 18px -10px rgba(0,0,0,.25);padding:26px 24px 40px;font-family:Lora,Georgia,serif;transform-origin:left center;transition:transform .55s ease,opacity .55s ease;overflow:hidden}
+.svpg p{margin:0 0 .85em;font-size:calc(17px * var(--svk));line-height:1.62;white-space:pre-wrap}.svpg .pn{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:12px;color:#8a7258}
+.svpg .ch{font-family:"Dancing Script",cursive;color:#9b4a2c;font-size:calc(30px * var(--svk));text-align:center;margin:0 0 16px}
+.svpg.turn{transform:rotateY(-105deg);opacity:0}.svpg.under{transform:none}
+.svchat{position:absolute;inset:0;overflow-y:auto;padding:12px 14px 50px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
+.bub{max-width:78%;padding:9px 13px;border-radius:18px;font-size:calc(16px * var(--svk));line-height:1.42;animation:bp .28s ease;white-space:pre-wrap}
+.bub.o{align-self:flex-start;background:color-mix(in srgb,var(--ink) 13%,transparent);border-bottom-left-radius:5px}
+.bub.m{align-self:flex-end;background:var(--gold);color:var(--bg);border-bottom-right-radius:5px}
+.bub.n{align-self:center;max-width:92%;background:none;color:var(--sub);font-style:italic;font-size:calc(14.5px * var(--svk));text-align:center;padding:4px 6px}
+.bub.t{align-self:center;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--sub);font-size:12px;font-weight:700;border-radius:10px;padding:4px 10px}
+@keyframes bp{from{opacity:0;transform:translateY(8px) scale(.97)}}
+.svend{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px 22px;overflow:auto;cursor:default}
+.svend h2{font-family:var(--tf),Georgia,serif;font-size:34px;margin:6px 0 2px}.svend .rx{width:100%;max-width:420px}
+.hq{font-family:var(--tf),Georgia,serif;font-size:24px;line-height:1.3;margin:10px 0 16px}
+.hopt{display:block;width:100%;text-align:left;padding:13px 14px;margin:0 0 9px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15.5px;position:relative;overflow:hidden}
+.hopt i{position:absolute;left:0;top:0;bottom:0;width:0;background:color-mix(in srgb,var(--gold) 22%,transparent);transition:width .7s ease}
+.hopt span{position:relative}.hopt em{position:relative;float:right;font-style:normal;font-weight:800;color:var(--gold);margin-left:8px}
+.hopt.mine{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.hwise{background:color-mix(in srgb,var(--gold) 12%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);border-radius:14px;padding:13px 14px;margin:6px 0 12px;line-height:1.5;animation:bp .4s ease}
 .act.listen{background:var(--gold);color:#2a1220;border-color:transparent;font-weight:700}
 .cv-tools .act{justify-content:center;white-space:nowrap;padding:7px 8px;min-width:0}.cv-tools .act.listen{flex:1.35}
 .vbox .prog{margin:10px 0}
@@ -436,6 +471,42 @@ C.stories.push(
 ["Pepper Soup at Midnight","The rain had been falling since evening, the heavy kind that drums on the zinc roof like it has a message.\n\nHe came home late, wet and quiet. The kind of quiet that means the day was hard.\n\nShe didn't ask questions. She took his bag, handed him a towel and pointed at the kitchen.\n\nOn the stove was a pot of pepper soup, the one his mother used to make, the one she had spent two weekends learning on the phone with her mother-in-law.\n\nHe stood there for a long moment.\n\n\"You learned it,\" he said.\n\n\"I learned it.\"\n\nThey ate on the floor of the parlour because the light had gone and the candle was there. The soup was too hot, and they kept blowing on their spoons and laughing.\n\nLater, with the rain still singing, he rested his head on her lap.\n\n\"Today was bad,\" he said finally.\n\n\"I know,\" she said, running her fingers through his hair. \"Tell me. Or don't. I'm not going anywhere.\"\n\nHe told her everything. And somewhere between the rain and the candle and her hand in his hair, the day stopped being bad.\n\nThe candle burned down. Neither of them noticed when the light came back."]
 );
 
+// 💞 Heart Check: deep questions. q = question, o = answer choices, w = the wise take shown after answering, c = topic.
+C.heart=[
+{c:"Jealousy",q:"Your man feels insecure about another man in your life (a colleague, an old friend). How do you handle it?",o:["Reassure him and show him he has nothing to fear","Tell him it's his problem to fix","Quietly create more distance from that man","Ask him what exactly makes him feel that way"],w:"Insecurity is rarely about the other man. It's usually \"Am I still enough for you?\" Asking what he feels, then reassuring him with actions (not just words), turns a fight into closeness."},
+{c:"Jealousy",q:"Your woman gets jealous when another woman comments on your photos. What do you do?",o:["Ignore it, she's overreacting","Delete the comment and move on","Talk to her and set clear boundaries together","Stop posting pictures"],w:"Her jealousy is asking one thing: \"Am I safe with you?\" Boundaries you agree on together build trust. Dismissing the feeling only makes it grow."},
+{c:"Trust",q:"You find a message on your partner's phone that looks suspicious, but you're not sure. What's your first move?",o:["Confront them immediately","Check their phone more to find proof","Calmly ask about it and listen to the answer","Say nothing and watch closely"],w:"Silent watching poisons you; snooping poisons trust. A calm, direct question gives them a fair chance to explain, and you learn a lot from how they respond."},
+{c:"Trust",q:"Should couples know each other's phone passwords?",o:["Yes, there should be no secrets","No, everyone deserves privacy","Only if both agree to it","It doesn't matter if trust is there"],w:"Passwords don't create trust; they just reveal whether it's there. What matters is that neither of you feels the need to hide, or to check."},
+{c:"Trust",q:"Your partner lied about something small (where they were for an hour). How serious is it?",o:["Very serious: small lies become big lies","Not serious: everyone tells small lies","Depends on why they lied","I'd let it go but remember it"],w:"The size of the lie matters less than the reason. Ask why they felt they couldn't tell you the truth. That answer shows you where the real problem is."},
+{c:"Communication",q:"After a big argument, who should reach out first?",o:["The one who was wrong","The one who loves more","Whoever calms down first","The man, always"],w:"The strongest couples have a rule: the first one who is calm reaches out. Pride wins the argument and loses the relationship."},
+{c:"Communication",q:"Your partner says \"I'm fine\" but you can feel they're not. What do you do?",o:["Take \"I'm fine\" at face value","Keep asking until they talk","Give them space but stay close","Do something kind without asking"],w:"\"I'm fine\" often means \"I'm not ready yet.\" Staying close, gently, says you're there when they are. Pressure makes people close up even more."},
+{c:"Communication",q:"How should couples handle disagreements in front of other people?",o:["Never argue in public. Save it for home","It's fine if it's respectful","Speak your mind wherever you are","Laugh it off and talk later"],w:"Correcting or arguing with your partner in front of others can feel like betrayal, even when you're right. Protect each other in public; fight the issue in private."},
+{c:"Money",q:"Your partner earns more than you. How should bills be shared?",o:["50/50, always","By percentage of income","Whoever earns more pays more","One joint pot for everything"],w:"There's no perfect formula, only one you both feel is fair. Resentment about money usually comes from silence, not from the numbers."},
+{c:"Money",q:"Your partner secretly sends money to their family every month. How do you feel?",o:["Fine. Family is family","Hurt that they hid it","Fine, as long as it doesn't affect our plans","Angry: we should decide together"],w:"Helping family is beautiful; hiding it is the problem. Agree together on what you both give, so love for family never turns into secrets at home."},
+{c:"Money",q:"Should married couples have separate bank accounts?",o:["Yes, separate","No, everything joint","Both: joint for the home, personal for each","Whatever works for us"],w:"Many happy couples use \"yours, mine and ours\": a joint account for shared life and a little personal money each. Freedom inside unity."},
+{c:"Family",q:"Your mother and your wife don't get along. Whose side do you take?",o:["My mother's: she gave birth to me","My wife's: she's my home now","Neither: I try to make peace","I stay out of it"],w:"Leaving your parents' house means your spouse comes first, but respect for your mother must stay. Protect your wife privately, honour your mother publicly, and never make them compete for you."},
+{c:"Family",q:"Your partner's family keeps asking \"When will you give us a baby?\" How should your partner respond?",o:["Defend me and tell them to stop","Smile and change the topic","Tell them the truth, whatever it is","Let me answer for myself"],w:"That question can hurt deeply, especially when there's a struggle nobody knows about. The partner whose family it is should be the one to shield the other."},
+{c:"Family",q:"Should your partner discuss your relationship problems with their family?",o:["Never: what happens at home stays home","Only with one trusted person","Only if it's very serious","Yes, family can help"],w:"Family forgives you long after you've made up, but they may never forget what you told them about your partner. Choose one wise, neutral person, or a counsellor."},
+{c:"Affection",q:"How often should you say \"I love you\"?",o:["Every day","Only when you really feel it","Actions matter more than words","Many times a day"],w:"Some people hear love; others see it in actions. Learn which one your partner needs most, and give it to them in their language, not yours."},
+{c:"Affection",q:"Your partner isn't romantic anymore like at the start. What do you do?",o:["Accept it: that's how relationships go","Tell them I miss it","Be romantic first and hope they follow","Feel hurt but say nothing"],w:"The early sparks fade naturally, but romance can be chosen. Say what you miss without blame (\"I miss our late-night talks\") and start it yourself."},
+{c:"Affection",q:"What makes you feel most loved?",o:["Kind words and compliments","Quality time together","Gifts and surprises","Help with my responsibilities","Physical touch and closeness"],w:"These are the five love languages. Most couples speak different ones. Ask your partner this same question. Their answer might surprise you."},
+{c:"Forgiveness",q:"Can a relationship truly recover after cheating?",o:["Yes, if both work hard","No, trust is gone forever","Only if it was a one-time mistake","It depends on how it was found out"],w:"Some couples come back stronger, but only with full honesty, real remorse, time, and often counselling. Forgiving doesn't mean pretending it didn't hurt."},
+{c:"Forgiveness",q:"Your partner apologises but keeps repeating the same mistake. What then?",o:["Keep forgiving: that's love","Stop accepting the apology","Ask for changed behaviour, not words","Leave"],w:"An apology without change is just a pause. Forgive the person, but ask clearly for different actions, and agree on what happens if nothing changes."},
+{c:"Forgiveness",q:"Should old mistakes be brought up in new arguments?",o:["Never, once forgiven it's gone","Only if it's related","Sometimes it's necessary","Yes, history matters"],w:"Bringing up the past turns every argument into a trial. If an old wound still hurts, talk about it on its own, calmly. Don't use it as a weapon."},
+{c:"Respect",q:"Your partner makes jokes about you in front of friends. How do you react?",o:["Laugh along","Tell them later that it hurt","Joke back about them","Say something there and then"],w:"Playful teasing is fine when both of you laugh. When one person is the joke, it's not banter anymore. Say it privately: \"That hurt me\" is enough."},
+{c:"Respect",q:"Is it okay to check your partner's location without telling them?",o:["Yes, if I'm worried","Never","Only if we both share locations openly","Only in emergencies"],w:"Secret tracking feels like safety but works like suspicion. If you both want to share locations, agree on it openly. If you feel you need to spy, talk about the fear underneath."},
+{c:"Respect",q:"Your partner wants a night out with their friends without you. How do you feel?",o:["Happy for them: everyone needs friends","Uncomfortable, but I let them go","Hurt: I'd rather they stayed","It depends on which friends"],w:"Couples who keep their friendships are usually happier together. Space isn't distance; it's oxygen. Trust is letting go and knowing they'll come back home."},
+{c:"Intimacy",q:"One of you wants more closeness and affection than the other. Who should adjust?",o:["The one who wants less","The one who wants more","Both meet in the middle","Talk until we understand each other"],w:"Different needs are normal and nobody is \"wrong\". The danger is silence, where one feels rejected and the other feels pressured. Talk kindly and keep listening."},
+{c:"Intimacy",q:"Is it okay to tell your partner they hurt you during an intimate moment, or should you keep quiet?",o:["Speak up gently, right away","Tell them later, kindly","Keep quiet to avoid spoiling the mood","Hint until they notice"],w:"Closeness only stays sweet when both feel safe. A gentle word is a gift to your partner, not an insult. They'd rather know than keep hurting you."},
+{c:"Future",q:"Your partner gets a great job offer in another city or country. What do you do?",o:["Go with them","Ask them to stay","Try long distance","Decide together, weighing both dreams"],w:"The best decisions are the ones where neither person feels they sacrificed alone. Put both dreams on the table and choose the future you'll both be proud of."},
+{c:"Future",q:"How important is it to agree on how to raise children before marriage?",o:["Very important: talk about it early","We'll figure it out when we get there","Only the big things matter","Love will sort it out"],w:"Discipline, religion, school, who stays home: these differences become big fights later. Talking early isn't unromantic. It's how love plans to last."},
+{c:"Future",q:"Your partner isn't ambitious and is happy with a simple life. You want more. Can it work?",o:["Yes, if we respect each other","No, we'll grow apart","Only if they support my dreams","I'd try to motivate them"],w:"It can work beautifully when the ambitious one isn't looked down on and the content one isn't pushed. Respect for each other's pace matters more than matching speeds."},
+{c:"Jealousy",q:"Your partner still follows their ex on social media. Is it a problem?",o:["Yes, unfollow them","No, it's harmless","Only if they still talk","I'd ask how they feel about the ex"],w:"Following isn't the problem; secrecy and contact are. If it makes you uneasy, say so without accusing them, and listen to how they respond."},
+{c:"Communication",q:"Your partner forgot an important date (birthday, anniversary). How do you react?",o:["Tell them I'm hurt","Act like it doesn't matter","Give them the silent treatment","Remind them gently and make plans"],w:"Forgetting a date can feel like being forgotten. Say what it meant to you instead of punishing them, and give them a chance to make it right."},
+{c:"Respect",q:"Your partner gives you advice you didn't ask for. How do you take it?",o:["I appreciate it","It annoys me","Depends on how it's said","I ask them to just listen next time"],w:"Many arguments start because one person wants comfort and the other offers solutions. Try asking: \"Do you want advice, or do you want me to just listen?\""},
+{c:"Forgiveness",q:"What hurts a relationship more?",o:["One big betrayal","Many small disappointments","Constant criticism","Silence and distance"],w:"Big betrayals make the noise, but many relationships die quietly from small daily neglect. Small daily kindness is how you protect each other from both."}
+];
+
 (()=>{
 const $=id=>document.getElementById(id),V=$("view");
 const ls={get:(k,d)=>{try{const v=localStorage.getItem("r18_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem("r18_"+k,JSON.stringify(v))}catch(e){}}};
@@ -489,14 +560,15 @@ function setMood(k){const b=document.body,fx=$("fx");stopSound();if(!k){delete b
  if(M.fx==="dust")for(let i=0;i<16;i++)h+=`<i class="du" style="left:${R(0,100)}%;top:${R(0,100)}%;animation-duration:${R(8,16)}s;animation-delay:-${R(0,16)}s"></i>`;
  fx.innerHTML=h}
 // reader settings (Aa)
-let RD=ls.get("rd",{size:2,font:"mood",bg:"mood"});
+let RD=ls.get("rd",{size:2,font:"mood",bg:"mood"});if(!RD.style)RD.style="auto";
 function applyRd(){const b=document.body;b.dataset.rsize=RD.size;b.dataset.rfont=RD.font;if(RD.bg==="mood")delete b.dataset.rbg;else b.dataset.rbg=RD.bg}
 function rdSheet(){const {box,close}=openSheet("");const draw=()=>{box.innerHTML=`<h2 style="margin-top:0">Aa  Reading</h2>
   <label>Text size</label><div class="chips">${[1,2,3,4].map(n=>`<button class="chip ${RD.size===n?"on":""}" data-s="${n}" style="font-size:${12+n*2}px">A</button>`).join("")}</div>
   <label>Font</label><div class="chips">${[["mood","Story's own"],["serif","Classic"],["book","Book"],["modern","Modern"]].map(([k,t])=>`<button class="chip ${RD.font===k?"on":""}" data-f="${k}">${t}</button>`).join("")}</div>
   <label>Background</label><div class="chips">${[["mood","Story's mood"],["dark","Dark"],["light","Light"]].map(([k,t])=>`<button class="chip ${RD.bg===k?"on":""}" data-b="${k}">${t}</button>`).join("")}</div>
+  <label>Reading style</label><div class="chips">${[["auto","✨ Story's choice"],["swipe","📱 Swipe cards"],["chat","💬 Chat"],["book","📖 Book"],["scroll","📜 Scroll"]].map(([k,t])=>`<button class="chip ${RD.style===k?"on":""}" data-y="${k}">${t}</button>`).join("")}</div>
   <button class="btn pri" id="rdOk" style="width:100%;margin-top:14px">Done</button>`;
-  box.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{RD.size=+b.dataset.s;save()});box.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{RD.font=b.dataset.f;save()});box.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{RD.bg=b.dataset.b;save()});$("rdOk").onclick=close};
+  box.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{RD.size=+b.dataset.s;save()});box.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{RD.font=b.dataset.f;save()});box.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{RD.bg=b.dataset.b;save()});box.querySelectorAll("[data-y]").forEach(b=>b.onclick=()=>{RD.style=b.dataset.y;save();if(SV)SV.restyle()});$("rdOk").onclick=close};
  const save=()=>{ls.set("rd",RD);applyRd();draw()};draw()}
 // 🎧 background sound, made live by the phone (no downloads): rain, fire, night, wind, soft music
 let AC=null,SND=null;
@@ -633,9 +705,9 @@ function dots(){const unI=sec=>EXI.some(x=>x.sec===sec&&isNew("i"+x.id)),unS=()=
  const roomNew=unS()||ROOM_SECS.some(unI);document.querySelector('nav [data-tab="room"]').classList.toggle("dot",roomNew);document.querySelector('nav [data-tab="lounge"]').classList.toggle("dot",LOUNGE_SECS.some(unI)&&tab!=="lounge");
  V.querySelectorAll(".tile[data-go]").forEach(t=>{const g=t.dataset.go;t.classList.toggle("dot",g==="stories"?unS():unI(g))})}
 // a notification link: ?open=s12 (story) or ?open=i5 (posted item)
-let PENDING=(new URLSearchParams(location.search).get("open")||"").match(/^[sib]\d+$/)?new URLSearchParams(location.search).get("open"):"";
+let PENDING=(new URLSearchParams(location.search).get("open")||"").match(/^(?:[sib]|hx?)\d+$/)?new URLSearchParams(location.search).get("open"):"";
 if(PENDING)history.replaceState(history.state,"",location.pathname);
-function openPending(){if(!PENDING)return;const k=PENDING,id=+k.slice(1);
+function openPending(){if(!PENDING)return;const k=PENDING,id=+k.slice(1);if(k[0]==="h"){PENDING="";go(heart,k);return}
  if(k[0]==="s"||k[0]==="b"){if(tab!=="room"){setTab("room");if(!unlocked)return}if(!unlocked)return;PENDING="";if(k[0]==="b"){if(C.stories[id])go(story,id)}else go(storyS,id);return}
  const x=EXI.find(i=>i.id===id);if(!x)return;const F={notes,dates,talk,special,tease,tonight,learn,deep}[x.sec];if(!F){PENDING="";return}
  if(LOUNGE_SECS.includes(x.sec)){PENDING="";if(tab!=="lounge")setTab("lounge");go(F,x.sec==="special"?x.cat:undefined);return}
@@ -722,8 +794,8 @@ async function shareCard(it,kind){let t=it.dataset.t||"",h=it.querySelector("h3"
 const item=(t,kind,title)=>`<div class="item" data-t="${esc(title?title+"\n\n"+t:t)}">${title?`<h3>${esc(title)}</h3>`:""}<p>${esc(t)}</p>${acts(title?title+"\n\n"+t:t,kind)}</div>`;
 // ---------- navigation (phone Back button works) ----------
 let tab="lounge",stack=[];
-function go(fn,arg,push=true){if(fn!==story&&fn!==storyS)setMood(null);setTimeout(()=>{const S={notes,dates,talk,special,tease,tonight,learn,deep};const sec=Object.keys(S).find(k=>S[k]===fn);if(sec)markRead(EXI.filter(x=>x.sec===sec&&(sec!=="special"||!arg||x.cat===arg)&&!x.locked).map(x=>"i"+x.id));dots()},400);if(fn!==admin&&fn!==itemEdit&&fn!==storyEdit)setTimeout(refreshItems,50);if(push){stack.push([fn,arg]);history.pushState({d:stack.length},"")}fn(arg);scrollTo(0,0)}
-addEventListener("popstate",()=>{if(document.querySelector(".sheet")){document.querySelector(".sheet").remove();return}if(stack.length>1){stack.pop();const[f,a]=stack[stack.length-1];if(f!==story&&f!==storyS)setMood(null);f(a);scrollTo(0,0)}});
+function go(fn,arg,push=true){if(SV)closeSV(true);if(fn!==story&&fn!==storyS)setMood(null);setTimeout(()=>{const S={notes,dates,talk,special,tease,tonight,learn,deep,heart};const sec=Object.keys(S).find(k=>S[k]===fn);if(sec)markRead(EXI.filter(x=>x.sec===sec&&(sec!=="special"||!arg||x.cat===arg)&&!x.locked).map(x=>"i"+x.id));dots()},400);if(fn!==admin&&fn!==itemEdit&&fn!==storyEdit)setTimeout(refreshItems,50);if(push){stack.push([fn,arg]);history.pushState({d:stack.length},"")}fn(arg);scrollTo(0,0)}
+addEventListener("popstate",()=>{if(document.querySelector(".sheet")){document.querySelector(".sheet").remove();return}if(SV){const leave=SV.auto&&!SV.keep;closeSV(true);if(leave)setTimeout(()=>history.back(),0);return}if(stack.length>1){stack.pop();const[f,a]=stack[stack.length-1];if(f!==story&&f!==storyS)setMood(null);f(a);scrollTo(0,0)}});
 const backBtn=()=>`<button class="back" id="bk">‹ Back</button>`;const wireBack=()=>{const b=$("bk");if(b)b.onclick=()=>history.back()};
 function setTab(t){tab=t;setMood(null);document.querySelectorAll("nav [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));stack=[];
  if(t==="lounge")go(lounge);else if(t==="saved")go(savedView);else go(room)}
@@ -732,6 +804,7 @@ document.querySelectorAll("nav [data-tab]").forEach(b=>b.onclick=()=>setTab(b.da
 function lounge(){V.innerHTML=`<h1>The Lounge</h1><p class="sub">Little ways to keep your love warm, every day.</p>
  <div class="grid">
   <button class="tile wide" data-go="today"><i>💌</i><b>Today's love note</b><small>A fresh note to send your love</small></button>
+  <button class="tile wide" data-go="heart"><i>💞</i><b>Heart Check</b><small>Deep questions about love. See how everyone else answers</small></button>
   <button class="tile" data-go="notes"><i>💬</i><b>Love notes</b><small>${C.notes.length+exOf("notes").length} sweet messages</small></button>
   <button class="tile" data-go="dates"><i>🕯️</i><b>Date nights</b><small>${C.dates.length+exOf("dates").length} ideas, home and out</small></button>
   <button class="tile" data-go="talk"><i>🃏</i><b>Talk cards</b><small>Questions that bring you closer</small></button>
@@ -739,7 +812,7 @@ function lounge(){V.innerHTML=`<h1>The Lounge</h1><p class="sub">Little ways to 
   <button class="tile" data-go="special"><i>🎉</i><b>Special days</b><small>Anniversary, sorry, birthday…</small></button>
   <button class="tile" data-go="letter"><i>✍️</i><b>Letter writer</b><small>✨ AI writes it for you in seconds</small></button>
  </div><p class="foot">ROOM 18 by IniArt™</p>`;
- V.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go({today,notes,dates,talk,challenge,special,letter}[b.dataset.go]))}
+ V.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go({today,notes,dates,talk,challenge,special,letter,heart}[b.dataset.go]))}
 function today(){const d=Math.floor(Date.now()/864e5),t=C.notes[d%C.notes.length];
  V.innerHTML=`${backBtn()}<h1>Today's love note</h1><p class="sub">${new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}</p><div class="flip">${esc(t)}</div><div class="item" data-t="${esc(t)}" style="margin-top:14px">${acts(t,"Love note")}</div>`;wireBack();wireActs(V)}
 function notes(){V.innerHTML=`${backBtn()}<h1>Love notes</h1><p class="sub">Send one today. Small words, big difference.</p>${exH("notes","Love note")}${C.notes.map(t=>item(t,"Love note")).join("")}`;wireBack();wireActs(V)}
@@ -865,12 +938,12 @@ const stories=guard(()=>{const draw=()=>{if(!$("stList"))return;const L=ls.get("
   $("stList").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>go(story,+b.dataset.s));$("stList").querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>go(storyS,+b.dataset.sv));listRx()};
  V.innerHTML=`${backBtn()}<h1>Stories</h1><p class="sub">Short romantic stories.</p><div id="stList"></div>`;wireBack();draw();
  api("/stories").then(j=>{if(j.stories){ls.set("stories",j.stories);ls.set("voices",j.voices||{});if(j.bedits)applyBedits(j.bedits);draw()}})});
-const story=guard(i=>{const[h,t]=C.stories[i],mood=BUILTIN_MOOD[i]||"wine";setMood(mood);V.innerHTML=`${storyCover(h,Math.max(1,Math.round(t.split(/\s+/).length/200)),mood)}<div class="reader">${esc(t)}</div>${reactBar("b"+i)}${shareRow()}<div class="item" data-room="1" data-t="${esc(h+"\n\n"+t)}" style="margin-top:20px">${acts(h+"\n\n"+t,"Story",false)}</div>`;wireBack();wireCover(mood);wireListen("b"+i,h,mood,false);wireRoom(V);wireRx();wireShare("b"+i,h,t,mood,false)});
+const story=guard(i=>{const[h,t]=C.stories[i],mood=BUILTIN_MOOD[i]||"wine";setMood(mood);V.innerHTML=`${storyCover(h,Math.max(1,Math.round(t.split(/\s+/).length/200)),mood)}<div class="reader">${esc(t)}</div>${reactBar("b"+i)}${shareRow()}<div class="item" data-room="1" data-t="${esc(h+"\n\n"+t)}" style="margin-top:20px">${acts(h+"\n\n"+t,"Story",false)}</div>`;wireBack();wireCover(mood);wireListen("b"+i,h,mood,false);wireRoom(V);wireRx();wireShare("b"+i,h,t,mood,false);const so={k:"b"+i,title:h,body:t,mood,view:bView(i),pro:false};svButton(so);openSV({...so,auto:1})});
 const storyS=guard(async id=>{markRead(["s"+id]);const x=ls.get("stories",[]).find(s=>s.id===id)||{title:"Story",teaser:"",mins:1};
  const mood=moodOf(x.mood);setMood(mood);V.innerHTML=`${storyCover(x.title,x.mins,mood,x.pro?' · <span class="tag">Pro</span>':"",x.cover?`${API}/img/${x.cover}`:"")}<div id="sBody"><p class="note">Opening…</p></div>`;wireBack();wireCover(mood);wireListen("s"+id,x.title,mood,!!x.pro);
  const j=await api("/story/"+id+"?uid="+uid);const e=$("sBody");if(!e||!unlocked)return;
  if(j.body){const t=j.title+"\n\n"+j.body,act=`<div class="item" data-room="1" data-t="${esc(t)}" style="margin-top:20px">${acts(t,"Story",false)}</div>`;
-  const asText=()=>{e.innerHTML=`<div class="reader">${esc(j.body)}</div>${reactBar("s"+id)}${shareRow()}${act}${j.slides&&j.slides.length?'<button class="btn" id="asSl" style="width:100%;margin-top:10px">🖼 Back to illustrated slides</button>':""}`;wireRoom(V);wireRx();wireShare("s"+id,j.title,j.body,mood,j.pro);if($("asSl"))$("asSl").onclick=asSlides};
+  const asText=()=>{e.innerHTML=`<div class="reader">${esc(j.body)}</div>${reactBar("s"+id)}${shareRow()}${act}${j.slides&&j.slides.length?'<button class="btn" id="asSl" style="width:100%;margin-top:10px">🖼 Back to illustrated slides</button>':""}`;wireRoom(V);wireRx();wireShare("s"+id,j.title,j.body,mood,j.pro);if($("asSl"))$("asSl").onclick=asSlides;const so={k:"s"+id,title:j.title,body:j.body,mood,view:j.view||x.view||"",pro:!!j.pro};if(!$("rdSv"))svButton(so);if(!asText.done){asText.done=1;openSV({...so,auto:1})}};
   const asSlides=()=>{const S=j.slides,n=S.length,sz=t=>{const w=t.split(/\s+/).length;return w<25?"s1":w<=45?"s2":w<=70?"s3":"s4"};
    e.innerHTML=`<div class="slides" id="sl">${S.map((x,i)=>`<div class="slide ov" style="${x.img?`background-image:url(${API}/img/${x.img})`:""}"><span class="sn">${i+1} / ${n}</span><div class="stxt ${sz(x.text)}">${esc(x.text)}</div></div>`).join("")}<div class="slide ov end" style="justify-content:center;align-items:center;text-align:center"><div style="position:relative"><div style="font-size:46px">❤️</div><h2>The end</h2><p class="note">Loved it? Save it or share the slides.</p></div></div></div>
    <div class="snav"><button id="sPrev" aria-label="Previous">‹</button><b id="sCnt">1 / ${n+1}</b><button id="sNext" aria-label="Next">›</button></div>
@@ -903,6 +976,97 @@ $("setBtn").onclick=()=>{const s=document.createElement("div");s.className="shee
  $("sLock").onclick=()=>{unlocked=false;close();toast("Locked 🔒");if(tab==="room")setTimeout(()=>room(),50)};
  $("sPin").onclick=()=>{close();setTimeout(()=>{tab="room";document.querySelectorAll("nav [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab==="room"));
   if(!ls.get("gate",false)||!ls.get("pin",""))return room();unlocked=false;pinPad("Current PIN","Enter your current PIN first.",async v=>{if(await sha(v)!==ls.get("pin",""))return toast("Wrong PIN"),false;pinSet()})},60)}};
+// ---------- 💞 Heart Check: deep questions, everyone's answers, a wise take ----------
+function heartQs(){const own=(C.heart||[]).map((h,i)=>({k:"h"+i,c:h.c,q:h.q,o:h.o,w:h.w}));
+ const added=exOf("heart").filter(x=>!x.locked&&x.text).map(x=>{const L=x.text.split("\n").map(l=>l.replace(/^\s*[-•*\d.)]+\s*/,"").trim()).filter(Boolean),w=L.find(l=>l.startsWith("💡"));return {k:"hx"+x.id,c:x.cat||"New",q:x.title||"",o:L.filter(l=>!l.startsWith("💡")).slice(0,6),w:w?w.replace(/^💡\s*/,""):"",fresh:1}}).filter(x=>x.q&&x.o.length>1);
+ return [...added.reverse(),...own]}
+let HV=ls.get("hv",{});
+async function heart(arg){const Q=heartQs(),cats=["All",...new Set(Q.map(x=>x.c))];let cat=ls.get("hcat","All"),cur=null;
+ if(typeof arg==="string")cur=Q.find(x=>x.k===arg);
+ const list=()=>Q.filter(x=>cat==="All"||x.c===cat);
+ const pick=()=>{const L=list();return L.find(x=>!(x.k in HV))||L[0]};
+ V.innerHTML=`${backBtn()}<h1>💞 Heart Check</h1><p class="sub">Honest questions about love. Answer from your heart, then see what everyone else chose.</p>
+  <div class="chips" id="hC" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px">${cats.map(c=>`<button class="chip ${c===cat?"on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+  <p class="note" id="hN" style="margin:4px 0 10px"></p><div id="hQ"></div>`;wireBack();
+ const cnt=()=>{const L=list(),n=L.filter(x=>x.k in HV).length;$("hN").textContent=`${n} of ${L.length} answered`};
+ const draw=async(q)=>{cur=q;cnt();const B=$("hQ");if(!q){B.innerHTML=`<div class="empty">No questions here yet.</div>`;return}
+  const mine=q.k in HV?HV[q.k]:-1;
+  B.innerHTML=`<div class="item" style="padding:16px"><span class="tag g">${esc(q.c)}</span>${q.fresh?' <span class="tag">New</span>':""}<div class="hq">${esc(q.q)}</div><div id="hO">${q.o.map((t,i)=>`<button class="hopt" data-o="${i}"><i></i><span>${esc(t)}</span><em></em></button>`).join("")}</div><div id="hW"></div></div>`;
+  B.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>answer(q,+b.dataset.o));
+  if(mine>=0){reveal(q,mine,null);const j=await api(`/votes?keys=${q.k}&uid=${uid}`);if(cur===q&&j.votes&&j.votes[q.k])reveal(q,mine,j.votes[q.k].c)}};
+ const reveal=(q,mine,c)=>{const B=$("hQ");if(!B)return;const tot=c?c.reduce((a,b)=>a+b,0):0;
+  B.querySelectorAll("[data-o]").forEach(b=>{const i=+b.dataset.o,n=c?c[i]||0:0,p=tot?Math.round(n/tot*100):0;b.classList.toggle("mine",i===mine);b.querySelector("em").textContent=c?p+"%":(i===mine?"✓":"");requestAnimationFrame(()=>{b.querySelector("i").style.width=(c?p:i===mine?100:0)+"%"})});
+  const same=c&&tot?Math.round((c[mine]||0)/tot*100):null;
+  $("hW").innerHTML=`${c?`<p class="note" style="margin:6px 0 10px">${tot} ${tot===1?"person has":"people have"} answered.${same!=null?` ${same}% chose what you chose.`:""}</p>`:""}${q.w?`<div class="hwise">💡 ${esc(q.w)}</div>`:""}
+   <button class="btn pri" id="hNext" style="width:100%">Next question ›</button><button class="btn" id="hAsk" style="width:100%;margin-top:10px">💌 Ask my partner</button><button class="btn" id="hRe" style="width:100%;margin-top:10px">↺ Change my answer</button>`;
+  $("hNext").onclick=()=>{const L=list(),i=L.indexOf(q),nx=L.slice(i+1).find(x=>!(x.k in HV))||L.find(x=>!(x.k in HV))||L[(i+1)%L.length];draw(nx);scrollTo({top:0,behavior:"smooth"})};
+  $("hAsk").onclick=()=>askPartner(q);$("hRe").onclick=()=>{delete HV[q.k];ls.set("hv",HV);draw(q)}};
+ const answer=async(q,o)=>{HV[q.k]=o;ls.set("hv",HV);reveal(q,o,null);cnt();const j=await api("/vote",{body:{uid,k:q.k,o}});if(j.c&&cur===q)reveal(q,o,j.c);else if(j.error)toast("Saved on your phone. No connection to see others yet.")};
+ $("hC").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;cat=b.dataset.c;ls.set("hcat",cat);$("hC").querySelectorAll("[data-c]").forEach(x=>x.classList.toggle("on",x===b));draw(pick())};
+ draw(cur||pick())}
+async function askPartner(q){const link=location.origin+location.pathname+"?open="+q.k,t=`💞 Heart Check, from ROOM 18\n\n${q.q}\n\n${q.o.map((x,i)=>`${"ABCDEF"[i]}. ${x}`).join("\n")}\n\nWhat would you choose? Answer here and see what everyone else picked:\n${link}`;
+ if(navigator.share){try{await navigator.share({title:"Heart Check",text:t});return}catch(e){if(e&&e.name==="AbortError")return}}copy(t)}
+// ---------- 📱💬📖 story styles: swipe cards, chat and book pages (full screen) ----------
+const STYLES={swipe:"📱 Swipe",chat:"💬 Chat",book:"📖 Book",scroll:"📜 Scroll"};
+const styleFor=def=>RD.style&&RD.style!=="auto"?RD.style:(STYLES[def]?def:"swipe");
+const wc=t=>(t.match(/\S+/g)||[]).length;
+function svParas(body){return String(body).replace(/\r/g,"").split(/\n\s*\n|\n/).map(x=>x.trim()).filter(x=>x&&!/^[-*_—–•=\s]+$/.test(x))}
+function svSentences(p){return p.match(/[^.!?…]+(?:[.!?…]+["'”’)\]]*|$)\s*/g)||[p]}
+function svBeats(body){const out=[];for(const p of svParas(body)){if(wc(p)<=46){out.push(p);continue}let cur="";for(const x of svSentences(p)){if(cur&&wc(cur+" "+x)>40){out.push(cur.trim());cur=x}else cur+=(cur?" ":"")+x.trim()}if(cur.trim())out.push(cur.trim())}return out}
+function svPages(body){const max=[0,140,118,96,78][RD.size||2],pages=[];let cur=[],n=0;
+ for(const p of svBeats(body)){const w=wc(p);if(cur.length&&n+w>max){pages.push(cur);cur=[];n=0}cur.push(p);n+=w}if(cur.length)pages.push(cur);return pages}
+// a story told as messages: lines in quotes become bubbles, the rest are small narration lines
+function svChat(body){const out=[];let last="m";const ME=/\b(i|me)\s+(said|asked|whispered|told|replied|answered|laughed|smiled|typed|texted|wrote|added|sighed|shouted|said softly)\b|\b(said|asked|whispered|replied) i\b/i,THEM=/\b(he|she|they|his|her|[A-Z][a-z]+)\s+(said|asked|whispered|told|replied|answered|laughed|smiled|typed|texted|wrote|added|sighed|shouted|called)\b|\b(said|asked|whispered|replied) (he|she|[A-Z][a-z]+)\b/;
+ for(const p of svParas(body)){const qs=[...p.matchAll(/[“"]([^”"]{1,400})[”"]/g)].map(m=>m[1].trim().replace(/,$/,"")).filter(Boolean),msg=p.match(/^\*([^*]{2,300})\*$/);
+  if(msg){out.push({t:"o",x:msg[1]});last="o";continue}
+  if(!qs.length){out.push({t:"n",x:p});continue}
+  const side=ME.test(p)?"m":THEM.test(p)?"o":(last==="o"?"m":"o");qs.forEach(x=>out.push({t:side,x}));last=side;
+  const rest=p.replace(/[“"][^”"]*[”"]/g," ").replace(/\s+/g," ").replace(/^[\s,.;:—-]+|[\s,;:—-]+$/g,"").trim();
+  if(wc(rest)>6)out.push({t:"n",x:rest})}
+ return out}
+let SV=null;
+function openSV(o){closeSV(true);const M=MOODS[moodOf(o.mood)];let style=styleFor(o.view);if(style==="scroll")return;
+ const el=document.createElement("div");el.className="sv";el.innerHTML=`<div class="svp" id="svp"></div><div class="svtop"><small>${M.emoji} ${esc(o.title)}</small>${VOX()[o.k]?`<button class="svb gold" id="svL">▶ Listen</button>`:""}<button class="svb" id="svA" aria-label="Reading style">Aa</button><button class="svb" id="svS" aria-label="Sound">🎧</button><button class="svb" id="svX" aria-label="Close">✕</button></div><div class="stage" id="svStage"></div>`;
+ document.body.appendChild(el);document.body.classList.add("sv-on");history.pushState({sv:1},"");
+ const st=el.querySelector("#svStage");let units=[],idx=0,shown=0,timer=null;
+ const k=()=>({1:.86,2:1,3:1.14,4:1.3})[RD.size||2];el.style.setProperty("--svk",k());
+ const build=()=>{style=styleFor(o.view);el.style.setProperty("--svk",k());
+  units=style==="book"?svPages(o.body):style==="chat"?svChat(o.body):svBeats(o.body);
+  // words per unit, to follow the voice-over
+  o.cum=[];let c=0;units.forEach(u=>{c+=wc(Array.isArray(u)?u.join(" "):u.x||u);o.cum.push(c)});o.total=c||1};
+ const bar=()=>{const n=units.length+1,i=Math.min(idx,n-1);el.querySelector("#svp").innerHTML=style==="swipe"&&n<=28?`<div class="svbar">${Array.from({length:n},(_,j)=>`<i class="${j<=i?"on":""}"></i>`).join("")}</div>`:`<div class="svline"><b style="width:${Math.round((i+1)/n*100)}%"></b></div>`};
+ const end=()=>{st.innerHTML=`<div class="svend"><div style="font-size:50px">❤️</div><h2>The end</h2><p class="note" style="margin:0 0 14px">${esc(o.title)}</p>${reactBar(o.k)}<button class="btn pri" id="svAgain" style="width:100%;max-width:420px;margin-top:6px">↺ Read again</button><button class="btn" id="svShare" style="width:100%;max-width:420px;margin-top:10px">💌 Share or save</button><button class="btn" id="svDone" style="width:100%;max-width:420px;margin-top:10px">Close</button></div>`;
+  wireRx(st);$("svAgain").onclick=e=>{e.stopPropagation();show(0,1)};$("svDone").onclick=e=>{e.stopPropagation();history.back()};$("svShare").onclick=e=>{e.stopPropagation();SV.keep=1;history.back();setTimeout(()=>{const r=V.querySelector(".rx");if(r)r.scrollIntoView({behavior:"smooth",block:"start"})},350)}};
+ const sizeOf=t=>{const n=wc(t);return n<=12?"z1":n<=24?"z2":n<=40?"z3":"z4"};
+ function show(i,dir){idx=Math.max(0,Math.min(i,units.length));bar();
+  if(idx>=units.length&&style!=="chat"){end();return}
+  if(style==="swipe"){const t=units[idx],d=document.createElement("div");d.className="svc "+sizeOf(t)+(dir<0?" back":"");
+   d.innerHTML=(idx===0?`<div class="em">${M.emoji}</div><div class="cvt">${esc(o.title)}</div>`:"")+`<p class="${/^[“"]/.test(t)?"q":""}">${esc(t)}</p>`+(idx<2?`<div class="svhint">Tap to continue ›</div>`:"");
+   st.innerHTML="";st.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add("in")))}
+  else if(style==="book"){const old=st.querySelector(".svpg");const mk=j=>`<div class="svpg">${j===0?`<div class="ch">${esc(o.title)}</div>`:""}${units[j].map(p=>`<p>${esc(p)}</p>`).join("")}<div class="pn">— ${j+1} of ${units.length} —</div></div>`;
+   if(!old||dir===0){st.innerHTML=`<div class="svbook">${mk(idx)}</div>${idx<1?'<div class="svhint">Tap the right side to turn the page ›</div>':""}`;return}
+   const bk=st.querySelector(".svbook")||st;if(dir>0){bk.insertAdjacentHTML("afterbegin",mk(idx));old.style.zIndex=2;requestAnimationFrame(()=>old.classList.add("turn"));setTimeout(()=>old.remove(),560)}
+   else{bk.insertAdjacentHTML("beforeend",mk(idx));const nw=bk.lastElementChild;nw.classList.add("turn");nw.style.zIndex=2;requestAnimationFrame(()=>requestAnimationFrame(()=>nw.classList.remove("turn")));setTimeout(()=>{bk.querySelectorAll(".svpg").forEach(p=>{if(p!==nw)p.remove()})},560)}
+   const h=st.querySelector(".svhint");if(h&&idx>0)h.remove()}
+  else{let box=st.querySelector(".svchat");if(!box||dir===0){st.innerHTML=`<div class="svchat" id="svCh"><div class="bub t">${M.emoji} ${esc(o.title)}</div></div><div class="svhint">Tap to see the next message ›</div>`;box=st.querySelector(".svchat");shown=0}
+   while(shown<idx){const u=units[shown++];box.insertAdjacentHTML("beforeend",`<div class="bub ${u.t}">${esc(u.x)}</div>`)}
+   while(shown>idx&&box.children.length>1){box.lastElementChild.remove();shown--}
+   if(idx>=units.length&&!box.querySelector(".svend2")){box.insertAdjacentHTML("beforeend",`<div class="svend2" style="text-align:center;padding:16px 0 6px"><div style="font-size:40px">❤️</div><h2 style="margin:4px 0 10px">The end</h2>${reactBar(o.k)}<button class="btn" id="svShare" style="width:100%;margin-top:10px">💌 Share or save</button><button class="btn" id="svDone" style="width:100%;margin-top:10px">Close</button></div>`);wireRx(box);$("svDone").onclick=e=>{e.stopPropagation();history.back()};$("svShare").onclick=e=>{e.stopPropagation();SV.keep=1;history.back();setTimeout(()=>{const r=V.querySelector(".rx");if(r)r.scrollIntoView({behavior:"smooth",block:"start"})},350)};const h=st.querySelector(".svhint");if(h)h.remove()}
+   box.scrollTop=box.scrollHeight}}
+ const next=()=>{if(idx<units.length+(style==="chat"?0:0))show(idx+1,1)},prev=()=>{if(idx>0)show(idx-1,-1)};
+ st.onclick=e=>{if(e.target.closest("button,.rx"))return;const r=st.getBoundingClientRect();(e.clientX-r.left<r.width*.3?prev:next)()};
+ let tx=null;st.ontouchstart=e=>{tx=e.touches[0].clientX};st.ontouchend=e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>50){e.preventDefault();(dx<0?next:prev)()}};
+ const key=e=>{if(e.key==="ArrowRight"||e.key===" ")next();else if(e.key==="ArrowLeft")prev()};addEventListener("keydown",key);
+ el.querySelector("#svX").onclick=()=>history.back();el.querySelector("#svA").onclick=rdSheet;el.querySelector("#svS").onclick=()=>SND?stopSound():soundSheet(o.mood);
+ if($("svL"))$("svL").onclick=()=>{if(o.pro&&!proNow())return proSheet("story");voPlay(o.k,o.title,o.mood)};
+ // follow the voice-over: the cards move with her voice
+ timer=setInterval(()=>{if(!VO||VO.k!==o.k||VO.a.paused)return;const d=VO.a.duration&&isFinite(VO.a.duration)?VO.a.duration:VO.d;if(!d)return;const w=VO.a.currentTime/d*o.total;let j=o.cum.findIndex(c=>c>=w);if(j<0)j=units.length;if(style==="chat")j=Math.min(units.length,j+1);if(j!==idx)show(j,j>idx?1:-1)},500);
+ SV={el,auto:!!o.auto,restyle:()=>{build();show(0,0)},close:()=>{clearInterval(timer);removeEventListener("keydown",key);el.remove();document.body.classList.remove("sv-on");SV=null}};
+ build();show(0,0)}
+function closeSV(now){if(!SV)return;SV.close()}
+// a button on the story page to open the story player again
+function svButton(o){const tools=V.querySelector(".cv-tools");if(!tools||styleFor(o.view)==="scroll"&&RD.style!=="auto")return;const b=document.createElement("button");b.className="act";b.id="rdSv";b.textContent=STYLES[styleFor(o.view)==="scroll"?"swipe":styleFor(o.view)];b.onclick=()=>openSV({...o,view:styleFor(o.view)==="scroll"?"swipe":o.view});tools.appendChild(b)}
+const bView=i=>(ls.get("bedits",{})[i]||{}).v||"";
 // ---------- 🎙 voice-overs: listen to a story (recorded in Muse or anywhere), with soft music under it ----------
 const VOX=()=>ls.get("voices",{});
 const mmss=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
@@ -964,13 +1128,13 @@ async function admin(sec){sec=sec||"items";if(stack.length&&stack[stack.length-1
  if(sec==="stats"){const j=await A("/admin/stats");if(j.error)return B.innerHTML=`<p class="note">${esc(j.error)}</p>`;
   const t=(n,l)=>`<div class="stat"><b>${n}</b><small>${l}</small></div>`;
   B.innerHTML=`<div class="stats">${t(j.usersToday,"People today")}${t(j.users7,"People, last 7 days")}${t(j.usersAll,"People, all time")}${t(j.proActive,"Pro members now")}${t(j.sales30,"Sales, last 30 days")}${t(naira(j.revenue30),"Income, last 30 days")}${t(naira(j.revenueAll),"Income, all time")}${t(j.lettersToday,"AI letters today")}${t(j.stories,"Your live stories")}${t(j.items||0,"Your posted items")}${t(j.push?"On ✓":"Off","🔔 Alerts")}${t(j.reacts||0,"❤️ Story reactions")}</div><p class="note" style="margin-top:12px">Paystack takes its fee from each payment. See exact payouts in your Paystack dashboard.</p>`}}
-const ASECS=[["notes","💬 Love notes"],["dates","🕯️ Date nights"],["talk","🃏 Talk cards"],["special","🎉 Special days"],["tease","😉 Tease (Room 18)"],["tonight","🌙 Tonight (Room 18)"],["learn","💡 Learn (Room 18)"],["deep","💞 Deeper talk (Room 18)"]];
-const ATITLE={dates:"Idea name",tonight:"Idea name",learn:"Tip title"};
+const ASECS=[["heart","💞 Heart Check"],["notes","💬 Love notes"],["dates","🕯️ Date nights"],["talk","🃏 Talk cards"],["special","🎉 Special days"],["tease","😉 Tease (Room 18)"],["tonight","🌙 Tonight (Room 18)"],["learn","💡 Learn (Room 18)"],["deep","💞 Deeper talk (Room 18)"]];
+const ATITLE={dates:"Idea name",tonight:"Idea name",learn:"Tip title",heart:"The question"};
 function itemEdit(x){x={pro:0,live:1,title:"",text:"",cat:"",...x};const sn=(ASECS.find(s=>s[0]===x.sec)||["",""])[1],cats=[...new Set([...Object.keys(C.special),...exOf("special").map(i=>i.cat).filter(Boolean)])];
  V.innerHTML=`${backBtn()}<h1>${x.id?"Edit":"New"}: ${esc(sn)}</h1><p class="sub">Shows at the top of ${esc(sn.replace(/^\S+\s/,""))} in the app. Keep it tasteful.</p>
   ${x.sec==="special"?`<label>Which special day?</label><input id="iCat" list="iCats" value="${esc(x.cat||cats[0])}" placeholder="e.g. Anniversary, or a new one like Valentine"><datalist id="iCats">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`:""}
   ${ATITLE[x.sec]?`<label>${ATITLE[x.sec]}</label><input id="iT" value="${esc(x.title)}" placeholder="e.g. Sunset walk">`:""}
-  <label>Text</label><textarea id="iX" rows="6" placeholder="Write it here…">${esc(x.text)}</textarea>
+  <label>${x.sec==="heart"?"Answer choices":"Text"}</label><textarea id="iX" rows="6" placeholder="${x.sec==="heart"?"One answer per line (2 to 6)…&#10;Reassure him&#10;Tell him it's his problem&#10;💡 Optional last line starting with 💡 = the wise take":"Write it here…"}">${esc(x.text)}</textarea>${x.sec==="heart"?`<p class="note" style="margin:4px 0 0">Put each answer on its own line. Add a last line that starts with 💡 for the wise take people see after answering.</p>`:""}
   <div class="srow"><div><b>👑 Pro only</b><br><small style="color:var(--sub)">Off = free for everyone</small></div><button class="switch ${x.pro?"on":""}" id="iP"></button></div>
   <div class="srow"><div><b>Show in the app</b><br><small style="color:var(--sub)">Off = hidden draft</small></div><button class="switch ${x.live?"on":""}" id="iL"></button></div>
   ${x.notified?`<p class="note" style="margin-top:12px">🔔 Alert already sent for this post.</p>`:`<div class="srow"><div><b>🔔 Alert everyone</b><br><small style="color:var(--sub)">Sends one alert when it goes live (+ a reminder after 24h to those who haven't opened it)</small></div><button class="switch on" id="xN"></button></div><label>Alert message (optional)</label><input id="xM" maxlength="140" placeholder="Leave empty for a discreet default">`}
@@ -1021,26 +1185,27 @@ function storyEdit(x){x=x||{title:"",body:"",pro:1,live:1};
  V.innerHTML=`${backBtn()}<h1>${x.id?"Edit story":"New story"}</h1><p class="sub">It appears in Room 18 › Stories. Keep it tasteful: romance and tension, then fade to black.</p>
   <label>Title</label><input id="eT" value="${esc(x.title)}" placeholder="e.g. The Rainy Saturday">
   <label>Story <span id="eW" style="font-weight:400"></span></label><textarea id="eB" class="big" placeholder="Write or paste the story here. Leave an empty line between paragraphs.">${esc(x.body)}</textarea>
-  <label>Mood (background, fonts, animation & sound)</label><div class="moods" id="eMood">${Object.entries(MOODS).map(([k,M])=>`<button class="mood ${moodOf(x.mood)===k?"on":""}" data-m="${k}" style="background:linear-gradient(135deg,${M.pal.g[0]},${M.pal.g[2]});color:${M.pal.ink}"><b>${M.emoji}</b>${M.name}</button>`).join("")}</div>
+  <label>Mood (background, fonts, animation & sound)</label><div class="moods" id="eMood">${Object.entries(MOODS).map(([k,M])=>`<button class="mood ${moodOf(x.mood)===k?"on":""}" data-m="${k}" style="background:linear-gradient(135deg,${M.pal.g[0]},${M.pal.g[2]});color:${M.pal.ink}"><b>${M.emoji}</b>${M.name}</button>`).join("")}</div><label>How it opens for readers</label><div class="chips" id="eView" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">${[["","📱 Swipe cards (default)"],["chat","💬 Chat"],["book","📖 Book"],["scroll","📜 Long read"]].map(([k,t])=>`<button class="chip ${(x.view||"")===k?"on":""}" data-v="${k}">${t}</button>`).join("")}</div><p class="note" style="margin:4px 0 0">Readers can still switch with the Aa button. Chat works best for stories with lots of dialogue in quotes.</p>
   <div class="srow"><div><b>👑 Pro only</b><br><small style="color:var(--sub)">Off = free for everyone</small></div><button class="switch ${x.pro?"on":""}" id="eP"></button></div>
   <div class="srow"><div><b>Show in the app</b><br><small style="color:var(--sub)">Off = hidden draft</small></div><button class="switch ${x.live?"on":""}" id="eL"></button></div>
   ${x.notified?`<p class="note" style="margin-top:12px">🔔 Alert already sent for this post.</p>`:`<div class="srow"><div><b>🔔 Alert everyone</b><br><small style="color:var(--sub)">Sends one alert when it goes live (+ a reminder after 24h to those who haven't opened it)</small></div><button class="switch on" id="xN"></button></div><label>Alert message (optional)</label><input id="xM" maxlength="140" placeholder="Leave empty for a discreet default">`}
   <button class="btn pri sticky" id="eS" style="width:100%;margin-top:16px">Save story</button>${x.id?`<div id="vbx" style="margin-top:18px"></div><div class="item" style="margin-top:18px"><h3>🖼 Illustrated slides</h3><p class="note" style="margin:0 0 10px">${(()=>{let n=0;try{n=JSON.parse(x.slides||"[]").length}catch(e){}return n?`This story has ${n} illustrated slides. Readers swipe through them.`:"Turn this story into swipeable slides with an AI picture for each part."})()}</p><button class="btn gold" id="eSl" style="width:100%">✨ ${x.slides?"Edit illustrated slides":"Make illustrated slides"}</button></div><button class="btn" id="eD" style="width:100%;margin-top:10px;color:#ff8fab">Delete story</button>`:'<p class="note" style="margin-top:12px">Save the story first, then open it again to add illustrated slides.</p>'}`;
  wireBack();const wc=()=>{const n=$("eB").value.trim().split(/\s+/).filter(Boolean).length;$("eW").textContent=`· ${n} words · about ${Math.max(1,Math.round(n/200))} min read`};wc();$("eB").oninput=wc;
- ["eP","eL","xN"].forEach(i=>{if($(i))$(i).onclick=e=>e.target.classList.toggle("on")});let mood=moodOf(x.mood);V.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mood=b.dataset.m;V.querySelectorAll("[data-m]").forEach(c=>c.classList.toggle("on",c===b))});
- $("eS").onclick=async()=>{const b=$("eS");b.disabled=true;const r=await A("/admin/story",{id:x.id,title:$("eT").value,body:$("eB").value,pro:$("eP").classList.contains("on"),live:$("eL").classList.contains("on"),mood,notify:$("xN")?$("xN").classList.contains("on"):false,msg:$("xM")?$("xM").value:""});b.disabled=false;
+ ["eP","eL","xN"].forEach(i=>{if($(i))$(i).onclick=e=>e.target.classList.toggle("on")});let mood=moodOf(x.mood),view=x.view||"";V.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mood=b.dataset.m;V.querySelectorAll("[data-m]").forEach(c=>c.classList.toggle("on",c===b))});V.querySelectorAll("#eView [data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;V.querySelectorAll("#eView [data-v]").forEach(c=>c.classList.toggle("on",c===b))});
+ $("eS").onclick=async()=>{const b=$("eS");b.disabled=true;const r=await A("/admin/story",{id:x.id,title:$("eT").value,body:$("eB").value,pro:$("eP").classList.contains("on"),live:$("eL").classList.contains("on"),mood,view,notify:$("xN")?$("xN").classList.contains("on"):false,msg:$("xM")?$("xM").value:""});b.disabled=false;
   if(r.error)return toast(r.error);toast(pushMsg("Story saved ✓",r.push));history.back()};
  if($("eSl"))$("eSl").onclick=()=>go(slidesEdit,x);if($("vbx"))voiceBox("s"+x.id,x.title,$("vbx"));
  if($("eD"))$("eD").onclick=async()=>{if(!confirm("Delete this story for good?"))return;const r=await A("/admin/story",{action:"delete",id:x.id});if(r.error)return toast(r.error);toast("Deleted");history.back()}}
-function bEdit(i){const [h,t]=C.stories[i],ed=!!ls.get("bedits",{})[i];let mood=BUILTIN_MOOD[i]||"wine";
+function bEdit(i){const [h,t]=C.stories[i],ed=!!ls.get("bedits",{})[i];let mood=BUILTIN_MOOD[i]||"wine",view=bView(i);
  V.innerHTML=`${backBtn()}<h1>✏️ Built-in story</h1><p class="sub">${ed?"You've edited this one. Readers see your version.":"This is the original that came with the app."}</p>
  <div class="item"><label>Title</label><input id="beT" value="${esc(h)}" maxlength="120"><label>Mood</label><div class="chips" id="beM" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">${Object.keys(MOODS).map(k=>`<button class="chip ${k===mood?"on":""}" data-m="${k}">${MOODS[k].emoji} ${esc(MOODS[k].name)}</button>`).join("")}</div>
- <label>Story</label><textarea id="beB" rows="18" style="width:100%">${esc(t)}</textarea><p class="note" id="beW" style="margin:4px 0 0"></p>
+ <label>How it opens for readers</label><div class="chips" id="eView" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">${[["","📱 Swipe cards (default)"],["chat","💬 Chat"],["book","📖 Book"],["scroll","📜 Long read"]].map(([k,t])=>`<button class="chip ${(view||"")===k?"on":""}" data-v="${k}">${t}</button>`).join("")}</div><p class="note" style="margin:4px 0 0">Readers can still switch with the Aa button. Chat works best for stories with lots of dialogue in quotes.</p><label>Story</label><textarea id="beB" rows="18" style="width:100%">${esc(t)}</textarea><p class="note" id="beW" style="margin:4px 0 0"></p>
  <button class="btn pri sticky" id="beS" style="width:100%;margin-top:14px">Save changes</button>${ed?`<button class="btn" id="beR" style="width:100%;margin-top:10px">↩️ Restore original</button>`:""}</div>
  <div id="vbx" style="margin-top:18px"></div>`;wireBack();
  const wc=()=>{const n=$("beB").value.trim().split(/\s+/).filter(Boolean).length;$("beW").textContent=`${n} words · about ${Math.max(1,Math.round(n/200))} min read`};wc();$("beB").oninput=wc;
  $("beM").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;mood=b.dataset.m;$("beM").querySelectorAll("[data-m]").forEach(x=>x.classList.toggle("on",x===b))};
- $("beS").onclick=async()=>{const b=$("beS");b.disabled=true;const r=await A("/admin/bstory",{i,title:$("beT").value,body:$("beB").value,mood});b.disabled=false;if(r.error)return toast(r.error);applyBedits(r.bedits);toast("Saved ✓ Readers see your version now");bEdit(i)};
+ V.querySelectorAll("#eView [data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;V.querySelectorAll("#eView [data-v]").forEach(c=>c.classList.toggle("on",c===b))});
+ $("beS").onclick=async()=>{const b=$("beS");b.disabled=true;const r=await A("/admin/bstory",{i,title:$("beT").value,body:$("beB").value,mood,view});b.disabled=false;if(r.error)return toast(r.error);applyBedits(r.bedits);toast("Saved ✓ Readers see your version now");bEdit(i)};
  if($("beR"))$("beR").onclick=async()=>{if(!confirm("Restore the original story? Your changes will be removed."))return;const r=await A("/admin/bstory",{i,reset:true});if(r.error)return toast(r.error);applyBedits(r.bedits);toast("Original restored ✓");bEdit(i)};
  voiceBox("b"+i,C.stories[i][0],$("vbx"))}
 function voiceEdit(o){V.innerHTML=`${backBtn()}<h1>🎙 Voice-over</h1><p class="sub">${esc(o.title)}</p><div id="vbx"></div>`;wireBack();voiceBox(o.k,o.title,$("vbx"))}
